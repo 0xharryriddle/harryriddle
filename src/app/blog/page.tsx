@@ -6,7 +6,7 @@ import { getBlogPostsFromNotion } from '@/lib/notion'
 export const metadata = {
   title: 'Writing',
   description:
-    'Technical notes on light clients, blockchain infrastructure, and systems built through research.',
+    'Working notes from Nguyen Thai Cong on Polkadot light clients, implementation details, source code, and lessons worth saving after a project.',
 }
 
 export default async function BlogPage() {
@@ -31,13 +31,19 @@ export default async function BlogPage() {
   return (
     <section className="mx-auto max-w-3xl pb-8 pt-16 sm:pt-24">
       <header className="mb-16 max-w-2xl sm:mb-20">
-        <p className="mb-5 font-mono text-xs text-[var(--text-muted)]">Notes from the workbench</p>
+        <p className="signal-label mb-5 font-mono text-xs text-[var(--accent)]">Notes written while building</p>
         <h1 className="text-4xl font-medium tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
           Writing
         </h1>
         <p className="mt-6 text-lg leading-8 text-[var(--text-secondary)]">
-          Technical studies, implementation notes, and field observations from learning how
-          decentralized systems work below their public interfaces.
+          I started writing these notes because I kept losing the useful part of a project: the reason
+          a design changed, the source file that answered a question, or the setup detail that took an
+          evening to find.
+        </p>
+        <p className="mt-5 text-base leading-8 text-[var(--text-secondary)]">
+          Most posts are about Polkadot light clients and the code around them. They are closer to a
+          working notebook than polished tutorials. I leave the assumptions, rough edges, and dead ends
+          in when they help explain what the final implementation cannot show on its own.
         </p>
       </header>
 

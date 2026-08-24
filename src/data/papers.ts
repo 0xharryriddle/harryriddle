@@ -27,17 +27,17 @@ export const researchInterests: ResearchInterest[] = [
   {
     area: 'Blockchain Interoperability',
     description:
-      'Designing light client protocols and trust-minimized bridges for cross-chain communication in heterogeneous blockchain ecosystems',
+      'I keep coming back to one practical question: what does one chain need to verify before it can accept a claim from another? Light clients and bridge trust assumptions are where I am working through that question',
   },
   {
     area: 'Zero-Knowledge Proofs',
     description:
-      'Applying ZK-SNARKs and ZK-STARKs to privacy-preserving transactions, identity, and scalable verification in decentralized networks',
+      'This is earlier work for me. I am learning how a claim becomes a circuit, which constraints make the proof meaningful, and what the verifier actually checks',
   },
   {
     area: 'Decentralized Systems',
     description:
-      'Building resilient peer-to-peer networks, studying consensus mechanisms, and engineering fault-tolerant distributed applications',
+      'I am interested in the unglamorous mechanics: how peers find each other, how a node catches up after falling behind, and which failures a protocol handles instead of assuming away',
   },
 ]
 

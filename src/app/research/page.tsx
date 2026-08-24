@@ -6,7 +6,7 @@ import { getExperienceFromNotion } from '@/lib/notion'
 export const metadata = {
   title: 'Research',
   description:
-    'Research questions, technical notes, and ongoing work on verifiable decentralized systems.',
+    'Notes from Nguyen Thai Cong’s UIT thesis and ongoing work on Polkadot light clients, Smoldot, finality, and cross-chain verification.',
 }
 
 const currentWork = [
@@ -15,7 +15,7 @@ const currentWork = [
     title: 'How a Polkadot light client verifies the chain',
     kind: 'Technical study',
     description:
-      'A source-led investigation of Smoldot’s networking, synchronization, GRANDPA finality, BABE block production, and the chain information required to verify state.',
+      'I followed Smoldot from its chain specification into peer discovery, synchronization, GRANDPA authority changes, BABE header checks, and the services exposed to an application.',
     href: '/blog/light-client-polkadot',
   },
   {
@@ -23,7 +23,7 @@ const currentWork = [
     title: 'Integrating a light client into a Polkadot application',
     kind: 'Implementation note',
     description:
-      'A practical path from chain specifications to Substrate Connect, Dedot, application context, and browser-side chain interaction.',
+      'The implementation path I used: load the chain specification, start Substrate Connect, create a Dedot client, and make that client available to the rest of the browser application.',
     href: '/blog/integrate-light-client-polkadot',
   },
   {
@@ -31,7 +31,7 @@ const currentWork = [
     title: 'Voting escrow over an in-browser light client',
     kind: 'Prototype',
     description:
-      'A public implementation that connects account, transfer, staking, and voting surfaces to a Substrate-based chain through a local light client.',
+      'The public prototype connects account, transfer, staking, and voting screens through an in-browser light client. The implementation exists; its evaluation is still incomplete.',
     href: '/projects',
   },
 ]
@@ -68,16 +68,22 @@ export default async function ResearchPage() {
   return (
     <section className="mx-auto max-w-3xl pb-8 pt-16 sm:pt-24">
       <header className="mb-20 max-w-2xl sm:mb-28">
-        <p className="mb-5 font-mono text-xs text-[var(--text-muted)]">
-          Verification · Interoperability · Distributed systems
+        <p className="signal-label mb-5 font-mono text-xs text-[var(--accent)]">
+          Light clients · Polkadot · distributed systems
         </p>
         <h1 className="max-w-[16ch] text-4xl font-medium leading-[1.08] tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
-          Research should make a system easier to verify, not merely easier to describe.
+          I want to know what the client verifies before I call an application decentralized.
         </h1>
         <p className="mt-8 text-lg leading-8 text-[var(--text-secondary)]">
-          I study how decentralized applications can preserve the trust model of the protocols
-          beneath them. My current work centers on light clients, cross-chain verification, and the
-          boundary between a protocol claim and the software that demonstrates it.
+          This started as thesis work at UIT. I was integrating a Polkadot light client into a browser
+          application and kept running into questions that the usual architecture diagrams skipped:
+          where the initial chain information comes from, how GRANDPA authority changes are followed,
+          and what Smoldot can verify before the UI asks for account or staking data.
+        </p>
+        <p className="mt-5 text-base leading-8 text-[var(--text-secondary)]">
+          I use this page as a research log. Some entries are close readings of source code. Others
+          are small implementations that fail, change direction, or expose a new question. I would
+          rather show that path than wrap unfinished work in academic language.
         </p>
       </header>
 

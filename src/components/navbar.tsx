@@ -31,8 +31,8 @@ export function Navbar() {
               transition-colors
             "
           >
-            <span className="sm:hidden">0xHR / notes</span>
-            <span className="hidden sm:inline">0xharryriddle / protocol notes</span>
+            <span className="sm:hidden">0xHR / work</span>
+            <span className="hidden sm:inline">Nguyen Thai Cong / selected work</span>
           </Link>
 
           <div className="flex items-center gap-3 sm:gap-7">
@@ -44,7 +44,7 @@ export function Navbar() {
                   -my-3 whitespace-nowrap py-3 text-[10px] transition-colors duration-200 sm:text-xs
                   ${
                     isActive(path)
-                      ? 'text-[var(--text-primary)] font-medium'
+                      ? 'text-[var(--accent)] font-medium'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }
                 `}

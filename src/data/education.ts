@@ -22,7 +22,7 @@ export const education: Education[] = [
     startDate: '2021-08-01',
     endDate: '2025-11-30',
     description:
-      'Focused on Web3 and blockchain technologies — studied distributed systems, decentralized application architecture, and cross-chain protocols. Thesis work on light client integration for Substrate-based chains.',
+      'At UIT, I studied software engineering and used my thesis to investigate browser-side light clients for Substrate chains. That work pulled me from application code into networking, finality, chain specifications, and cross-chain verification.',
     url: 'https://www.uit.edu.vn/',
     logo: '/Logo_UIT_updated.ico',
   },

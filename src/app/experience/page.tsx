@@ -4,7 +4,7 @@ import { getExperienceFromNotion, type NotionExperienceEntry } from '@/lib/notio
 
 export const metadata = {
   title: 'Experience',
-  description: 'Professional work, technical training, and the engineering practice behind it.',
+  description: 'Nguyen Thai Cong’s work at Sense ERP, LearnWeb3 training, UIT education, and the tools used across product and protocol engineering.',
 }
 
 const workingSet = [
@@ -138,16 +138,22 @@ export default async function ExperiencePage() {
   return (
     <section className="mx-auto max-w-3xl pb-8 pt-16 sm:pt-24">
       <header className="mb-20 max-w-2xl sm:mb-28">
-        <p className="mb-5 font-mono text-xs text-[var(--text-muted)]">
-          Production systems · Protocols · Product engineering
+        <p className="signal-label mb-5 font-mono text-xs text-[var(--accent)]">
+          Sense ERP · LearnWeb3 · UIT
         </p>
         <h1 className="max-w-[16ch] text-4xl font-medium leading-[1.08] tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
-          Engineering is where a technical claim meets operational reality.
+          Most of my engineering lessons came from software that somebody had to use tomorrow.
         </h1>
         <p className="mt-8 text-lg leading-8 text-[var(--text-secondary)]">
-          My experience spans production full-stack systems and independent blockchain work. I care
-          about the boundary between architecture and the details that make it survive real users,
-          real data, and imperfect infrastructure.
+          I work as a junior full-stack developer at Sense ERP, across ASP.NET Core services, database
+          queries, and Flutter interfaces. A feature is rarely just the code in front of me. It has to
+          fit an existing product, survive old data, and be understandable to QA and the next engineer.
+        </p>
+        <p className="mt-5 text-base leading-8 text-[var(--text-secondary)]">
+          Before that, LearnWeb3 gave me a practical route into Solidity and DeFi, while UIT gave me
+          the systems background for my light-client thesis. The mix can look untidy on a conventional
+          résumé, but it is how I work now: product engineering during the day, protocol questions when
+          I can make time for them.
         </p>
       </header>
 

@@ -35,14 +35,21 @@ export default function CommunityPage() {
     <section className="mx-auto max-w-3xl space-y-10 py-8">
       {/* Header */}
       <div>
+        <p className="signal-label mb-5 font-mono text-xs text-[var(--accent)]">
+          Notes that became tutorials
+        </p>
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] mb-3">
           Learning &amp; Community
         </h1>
-        <p className="text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-          Tutorials and guides for building on Polkadot, Substrate, and the broader Web3 ecosystem.
-          I believe the best way to learn is by building — so these are hands-on, step-by-step, and
-          designed to get you from zero to something real. I also speak at events and mentor
-          developers entering the space.
+        <p className="text-[var(--text-secondary)] leading-8 max-w-2xl">
+          I write a tutorial when I have had to reconstruct the same setup more than once. The first
+          series covers Substrate development and Polkadot clients because those were the topics where
+          a missing chain specification, version mismatch, or vague example could cost me an evening.
+        </p>
+        <p className="mt-4 text-[var(--text-secondary)] leading-8 max-w-2xl">
+          These are working guides, not a course. I keep the commands and failure points close to the
+          code, and I update them when the underlying tools change. Speaking and mentorship stay empty
+          until I have something specific to list.
         </p>
       </div>
 

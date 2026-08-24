@@ -26,7 +26,7 @@ export const experiments: Experiment[] = [
     title: 'Voting escrow over a Polkadot light client',
     status: 'Prototype',
     summary:
-      'A browser-based experiment in keeping chain verification close to the application instead of delegating the view of state to a hosted RPC provider.',
+      'I built this after getting tired of describing light clients in diagrams. The browser runs Smoldot through Substrate Connect, then uses Dedot for account, transfer, staking, and voting flows.',
     question:
       'Can a browser application interact with a Substrate-based chain without treating a hosted RPC endpoint as its source of truth?',
     method:
@@ -54,7 +54,7 @@ export const experiments: Experiment[] = [
     title: 'Axon Cluster',
     status: 'Working prototype',
     summary:
-      'A private local network for delegating AI inference from lower-power devices to a stronger machine without exposing the cluster as a public service.',
+      'Axon Cluster began with two machines on the same network: one could run the model and one could not. The Rust prototype sends inference requests over a private libp2p network to a machine running Ollama.',
     question:
       'Can low-power machines securely delegate local AI inference to a stronger machine without exposing the cluster as a public service?',
     method:
@@ -80,7 +80,7 @@ export const experiments: Experiment[] = [
     title: 'Kaizen',
     status: 'Early exploration',
     summary:
-      'An architectural scaffold for exploring the boundaries of an EVM-compatible Layer 2 node in Go.',
+      'Kaizen is my unfinished attempt to sketch an EVM-compatible L2 node in Go. It separates batching, execution, proof, and bridge packages so I can see which design decisions become unavoidable.',
     question:
       'What are the minimum architectural boundaries needed to assemble an EVM-compatible Layer 2 node in Go?',
     method:

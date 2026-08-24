@@ -16,7 +16,7 @@ const destinations = [
   { label: 'Research', detail: 'Questions and current work', href: '/research' },
   { label: 'Experience', detail: 'Production work and education', href: '/experience' },
   { label: 'Experiments', detail: 'Prototypes with evidence and limits', href: '/projects' },
-  { label: 'Writing', detail: 'Technical notes from the workbench', href: '/blog' },
+  { label: 'Writing', detail: 'Notes saved while building', href: '/blog' },
 ]
 
 const staticExperience = [
@@ -66,15 +66,20 @@ export default async function Home() {
     <section className="pb-10 pt-12 sm:pt-20">
       <div className="grid gap-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,0.75fr)] lg:gap-24">
         <header>
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
-            Nguyen Thai Cong · Vietnam
+          <p className="signal-label font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+            Nguyen Thai Cong · Ho Chi Minh City
           </p>
-          <h1 className="mt-7 max-w-[13ch] text-[3.25rem] font-medium leading-[0.95] tracking-[-0.07em] sm:text-[5rem]">
-            Make the trust boundary visible.
+          <h1 className="mt-7 max-w-[14ch] text-[3.25rem] font-medium leading-[0.95] tracking-[-0.07em] sm:text-[5rem]">
+            I build <span className="text-[var(--accent)]">crypto and fintech</span> systems,
+            infrastructure, software, and tools.
           </h1>
-          <p className="mt-8 max-w-[38rem] text-lg leading-8 text-[var(--text-secondary)] sm:text-xl sm:leading-9">
-            I research and build software around light clients, cross-chain systems, and the
-            interfaces that show what a network actually proves.
+          <p className="mt-8 max-w-[41rem] text-lg leading-8 text-[var(--text-secondary)] sm:text-xl sm:leading-9">
+            I work across protocol infrastructure and fintech products, from light clients and
+            developer tools to APIs and mobile applications.
+          </p>
+          <p className="mt-5 max-w-[41rem] text-base leading-8 text-[var(--text-secondary)] sm:text-lg">
+            Currently building ERP software at Sense ERP. Outside work, I focus on Polkadot light
+            clients and open-source tools.
           </p>
           <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm">
             <a className="editorial-link" href="https://github.com/0xharryriddle">
@@ -106,12 +111,12 @@ export default async function Home() {
 
       <section className="mt-24 border-t border-[var(--text-primary)] pt-8 sm:mt-32" aria-labelledby="experience-snapshot-title">
         <div className="grid gap-8 sm:grid-cols-[10rem_1fr] sm:gap-10">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+          <p className="signal-label font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
             Experience snapshot
           </p>
           <div>
             <h2 id="experience-snapshot-title" className="max-w-[24ch] text-2xl font-medium leading-tight tracking-[-0.04em] sm:text-3xl">
-              Where I work, learn, and build.
+              The jobs and classrooms behind the code.
             </h2>
             <div className="mt-9 border-b border-[var(--border)]">
               {experienceItems.map((entry) => (
@@ -142,13 +147,13 @@ export default async function Home() {
 
       <section className="mt-24 border-t border-[var(--text-primary)] pt-8 sm:mt-32" aria-labelledby="experiments-title">
         <div className="grid gap-8 sm:grid-cols-[10rem_1fr] sm:gap-10">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+          <p className="signal-label font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
             Experiments
           </p>
           <div>
             <div className="flex items-baseline justify-between gap-5">
               <h2 id="experiments-title" className="text-2xl font-medium leading-tight tracking-[-0.04em] sm:text-3xl">
-                Questions I am testing in code.
+                Things I built because reading was not enough.
               </h2>
               <Link className="shrink-0 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]" href="/projects">
                 All →
@@ -179,13 +184,13 @@ export default async function Home() {
 
       <section className="mt-24 border-t border-[var(--text-primary)] pt-8 sm:mt-32" aria-labelledby="open-source-title">
         <div className="grid gap-8 sm:grid-cols-[10rem_1fr] sm:gap-10">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+          <p className="signal-label font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
             Open-source work
           </p>
           <div>
             <div className="flex items-baseline justify-between gap-5">
               <h2 id="open-source-title" className="text-2xl font-medium leading-tight tracking-[-0.04em] sm:text-3xl">
-                Public repositories and tools.
+                Code I keep public and continue to use.
               </h2>
               <a className="shrink-0 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]" href="https://github.com/0xharryriddle" target="_blank" rel="noopener noreferrer">
                 GitHub ↗
@@ -218,12 +223,12 @@ export default async function Home() {
 
       <section className="mt-24 border-t border-[var(--text-primary)] pt-8 sm:mt-32" aria-labelledby="competitive-work-title">
         <div className="grid gap-8 sm:grid-cols-[10rem_1fr] sm:gap-10">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+          <p className="signal-label font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
             Competitive work
           </p>
           <div>
             <h2 id="competitive-work-title" className="text-2xl font-medium leading-tight tracking-[-0.04em] sm:text-3xl">
-              Building under a clock.
+              Competition work, when there is something honest to show.
             </h2>
             {compItems.length > 0 ? (
               <div className="mt-9 border-b border-[var(--border)]">
@@ -247,23 +252,31 @@ export default async function Home() {
               </div>
             ) : (
               <p className="mt-7 max-w-xl border-t border-[var(--border)] pt-5 text-sm leading-6 text-[var(--text-secondary)]">
-                Competition entries will appear here as the results, role, and submission are ready to publish.
+                I have not published a competition entry here yet. When I do, I will include the
+                brief, my role, the result, and the submission instead of a badge without context.
               </p>
             )}
           </div>
         </div>
       </section>
 
-      <section className="mt-24 max-w-3xl sm:mt-32" aria-labelledby="recent-writing-title">
-        <div className="mb-6 flex items-baseline justify-between border-b border-[var(--border)] pb-3">
-          <h2 id="recent-writing-title" className="text-lg font-medium tracking-tight">
-            Recent writing
-          </h2>
-          <Link className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]" href="/blog">
-            Archive →
-          </Link>
+      <section className="mt-24 border-t border-[var(--text-primary)] pt-8 sm:mt-32" aria-labelledby="recent-writing-title">
+        <div className="grid gap-8 sm:grid-cols-[10rem_1fr] sm:gap-10">
+          <p className="signal-label font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+            Writing
+          </p>
+          <div>
+            <div className="mb-6 flex items-baseline justify-between gap-5 border-b border-[var(--border)] pb-3">
+              <h2 id="recent-writing-title" className="text-2xl font-medium leading-tight tracking-[-0.04em] sm:text-3xl">
+                Recent writing
+              </h2>
+              <Link className="shrink-0 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]" href="/blog">
+                Archive →
+              </Link>
+            </div>
+            <BlogPosts limit={3} />
+          </div>
         </div>
-        <BlogPosts limit={3} />
       </section>
     </section>
   )

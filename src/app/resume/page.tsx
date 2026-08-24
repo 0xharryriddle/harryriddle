@@ -9,12 +9,15 @@ export default function ResumePage() {
   return (
     <section className="mx-auto max-w-3xl py-8">
       <div className="mb-8">
+        <p className="signal-label mb-5 font-mono text-xs text-[var(--accent)]">
+          A PDF is not the most current version yet
+        </p>
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] mb-3">
           Resume / CV
         </h1>
-        <p className="text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-          A full PDF version of my CV is on its way — I want to get it right before putting it up.
-          In the meantime, you can find the highlights across my{' '}
+        <p className="text-[var(--text-secondary)] leading-8 max-w-2xl">
+          I have not published the PDF because the project notes on this site are more useful than a
+          compressed list of technologies. For the current version of my work, start with{' '}
           <Link
             href="/experience"
             className="text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)] transition-colors"
@@ -28,14 +31,14 @@ export default function ResumePage() {
           >
             projects
           </Link>
-          , and{' '}
+          , then look at the{' '}
           <Link
             href="/research"
             className="text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)] transition-colors"
           >
             research
           </Link>{' '}
-          pages.
+          page for the questions behind those projects.
         </p>
       </div>
 
@@ -82,7 +85,8 @@ export default function ResumePage() {
         </svg>
         <h3 className="font-medium text-[var(--text-primary)] mb-1">Resume PDF</h3>
         <p className="text-sm text-[var(--text-secondary)] max-w-sm mx-auto">
-          The downloadable PDF will be available here shortly.
+          I will add the PDF after the experience, links, and project descriptions match the work shown
+          on this site.
         </p>
         <span className="inline-block mt-4 px-3 py-1 text-[11px] font-medium uppercase tracking-wider rounded-full bg-[var(--accent-light)] text-[var(--accent)] border border-[var(--accent)]/20">
           Coming Soon

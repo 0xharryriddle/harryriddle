@@ -18,6 +18,9 @@ export default function AboutPage() {
     <section className="mx-auto max-w-3xl space-y-10 py-8">
       {/* Bio */}
       <div>
+        <p className="signal-label mb-6 font-mono text-xs text-[var(--accent)]">
+          Software engineer in Ho Chi Minh City
+        </p>
         <div className="flex items-start gap-5 mb-5">
           <div className="shrink-0">
             <div className="relative w-20 h-20 rounded-full overflow-hidden ring-2 ring-[var(--border)]">
@@ -39,20 +42,24 @@ export default function AboutPage() {
             </p>
           </div>
         </div>
-        <p className="text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-          I&apos;m a software engineer and blockchain researcher based in Ho Chi Minh City, Vietnam.
-          I build things that live on chains — light clients, cross-chain bridges, production APIs —
-          and I write about what I learn along the way. I recently graduated from UIT with a degree
-          in Software Engineering, where I spent most of my time deep in Polkadot and Substrate
-          internals. When I&apos;m not coding, I&apos;m probably reading about distributed systems
-          or tinkering with ZK proofs.
+        <p className="text-[var(--text-secondary)] leading-8 max-w-2xl">
+          At Sense ERP, I work across ASP.NET Core services, PostgreSQL and Redis data, and Flutter
+          screens. Production work has made me suspicious of neat architecture diagrams. The difficult
+          part usually appears later, when a feature meets old data, a slow query, or a workflow that
+          cannot be redesigned from scratch.
+        </p>
+        <p className="mt-4 text-[var(--text-secondary)] leading-8 max-w-2xl">
+          Outside work, I keep following a question that grew out of my software engineering thesis at
+          UIT: how much of a blockchain can a browser verify for itself? I have used Smoldot, Substrate
+          Connect, Dedot, Rust, and Go to work through parts of that question. This site is the notebook
+          I wish I had when I started, including the wrong turns.
         </p>
       </div>
 
       {/* Tech Stack */}
       <div>
         <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-4">
-          Tech Stack
+          Tools I use
         </h2>
         <div className="grid gap-5 sm:grid-cols-2">
           {techStack.map(({ category, items }) => (
@@ -85,7 +92,7 @@ export default function AboutPage() {
       {/* Timeline */}
       <div>
         <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-4">
-          Timeline
+          Work and education
         </h2>
         <div className="space-y-4">
           {companies.map((item, index) => (
@@ -133,7 +140,7 @@ export default function AboutPage() {
             >
               <div className="flex gap-4 p-4 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex flex-col items-center pt-1">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-[var(--text-muted)]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1">

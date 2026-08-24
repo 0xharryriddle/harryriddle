@@ -3,20 +3,28 @@ import { experiments } from '@/data/experiments'
 
 export const metadata = {
   title: 'Experiments',
-  description: 'Research implementations, technical experiments, and open-source systems.',
+  description: 'Code experiments by Nguyen Thai Cong: a Polkadot light-client application, a private local AI cluster, and an unfinished L2 node sketch.',
 }
 
 export default function ProjectsPage() {
   return (
     <section className="mx-auto max-w-3xl pb-8 pt-16 sm:pt-24">
       <header className="mb-16 max-w-2xl sm:mb-20">
-        <p className="mb-5 font-mono text-xs text-[var(--text-muted)]">Research through code</p>
+        <p className="signal-label mb-5 font-mono text-xs text-[var(--accent)]">Repositories with a question attached</p>
         <h1 className="text-4xl font-medium tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
           Experiments
         </h1>
         <p className="mt-6 text-lg leading-8 text-[var(--text-secondary)]">
-          Small systems built to answer a technical question. I record the method, the evidence that
-          exists today, and the boundary between a working result and an unfinished claim.
+          The voting-escrow demo began because reading Smoldot was not enough; I wanted to see whether
+          a browser could use Polkadot without outsourcing its view of the chain. Axon Cluster came from
+          a different annoyance: a low-power machine could not run the model I wanted, while a stronger
+          machine sat idle on the same local network.
+        </p>
+        <p className="mt-5 text-base leading-8 text-[var(--text-secondary)]">
+          Kaizen is the least finished of the three. I started it to see how quickly an L2 sketch in Go
+          runs into unanswered decisions about execution, proving, and settlement. Each entry says what
+          exists in the repository because a convincing README can make a scaffold look finished long
+          before the hard parts have been tested.
         </p>
       </header>
 

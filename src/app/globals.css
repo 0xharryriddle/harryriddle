@@ -2,22 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Professional Design Tokens ─── */
+/* ─── Paper + signal palette ─── */
 :root {
-  --bg-primary: #fbfaf7;
-  --bg-secondary: #fbfaf7;
-  --text-primary: #171717;
-  --text-secondary: #3d3c38;
-  --text-muted: #716f69;
-  --accent: #8c3b2a;
-  --accent-light: #f3e9e4;
-  --accent-hover: #6f2d20;
-  --border: #dedbd3;
-  --card-bg: #fbfaf7;
+  --bg-primary: #f7f3ea;
+  --bg-secondary: #fffdf8;
+  --text-primary: #191713;
+  --text-secondary: #514b42;
+  --text-muted: #746b5f;
+  --accent: #c4351a;
+  --accent-light: #f9e8e0;
+  --accent-hover: #962611;
+  --border: #d8d0c2;
+  --card-bg: #fffdf8;
   --card-shadow: none;
-  --note-bg: #e7eee9;
-  --note-text: #42614d;
-  --note-ink: #243b2c;
+  --note-bg: #ede4d4;
+  --note-text: #675c4d;
+  --note-ink: #29241d;
 
   --sh-class: #2d5e9d;
   --sh-identifier: #354150;
@@ -32,20 +32,20 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-primary: #171715;
-    --bg-secondary: #171715;
-    --text-primary: #f1efe9;
-    --text-secondary: #c3c0b8;
-    --text-muted: #8f8c84;
-    --accent: #d98b73;
-    --accent-light: #3a2721;
-    --accent-hover: #e7a38e;
-    --border: #373630;
-    --card-bg: #171715;
+    --bg-primary: #12120f;
+    --bg-secondary: #1a1915;
+    --text-primary: #f5efe5;
+    --text-secondary: #c8bfb0;
+    --text-muted: #968b7a;
+    --accent: #ff946f;
+    --accent-light: #3a2118;
+    --accent-hover: #ffb095;
+    --border: #3d382f;
+    --card-bg: #1a1915;
     --card-shadow: none;
-    --note-bg: #24352a;
-    --note-text: #9fc0a8;
-    --note-ink: #e7f0e9;
+    --note-bg: #2b261e;
+    --note-text: #c6b9a5;
+    --note-ink: #f3eadc;
 
     --sh-class: #4c97f8;
     --sh-identifier: #c8d3de;
@@ -64,6 +64,17 @@
   color: #fff;
 }
 
+@media (prefers-color-scheme: dark) {
+  ::selection {
+    color: var(--bg-primary);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 html {
   min-width: 360px;
   scroll-behavior: smooth;
@@ -72,6 +83,19 @@ html {
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
+}
+
+.signal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.signal-label::before {
+  width: 1.5rem;
+  height: 2px;
+  background: var(--accent);
+  content: "";
 }
 
 .font-editorial {
