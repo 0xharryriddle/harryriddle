@@ -45,6 +45,7 @@ This is a **two-layer archival studio portfolio** inspired by the spatial depth 
   - **`/academic` (`academic`)**: Calm scholar bio, Research Trajectory, clickable SVG paper diagrams, Wall of Honors (`Santa 2026`, `Halo`, `Viettel AI`, `UIT`), Research Log preview, and `InDepthDrawer` with Abstract, figure lightbox, and 1-click Copy BibTeX.
   - **`/story` (`story`)**: Horizontal 3-act chronicle tracing first principles → industrial AI leverage → verifiable AI collaboration.
 - **Dedicated Solarpunk Pixel Garden (`/garden`)**: Serene borderless split inspired by `garden.binhph.am` (`GardenStage` + `GardenField` + `src/garden/` `Uint32Array` pixel-buffer engine with `draw-botanicals.ts` & `draw-actors.ts`) featuring blank archival paper (`#FAF7EF` morning, `#F7EFE2` golden, `#0B1018` night), multi-tone wind-swaying botanical specimens (`quant-bloom`, `tread-bot` cedar vine-draped candlestick easel with moss-capped tuning robot, `coin-lotus`, `bot-sprout`, `laurel-crown`, `folio-bloom`), 3 large (`38–64` CSS px) moss-harmonized ceramic/terracotta/brass roaming robots (`humanoid`, `mars-rover`, `robo-dog`) with living sprouts, a walking human keeper figure watering sprouts, tinkering beside charts, and chatting with bots, sculpted ground `BTC`/`ETH`/`SOL` coins, wind-drifting archival banknotes with close attached shadows, pixel-exact `1px` ink hover contours, `opacity: 0.30` spotlight dimming, domain category filters, and click-to-greet / click-paper-to-plant interactions.
+- **Knowledge Vault (`/knowledge` · `/knowledge/[slug]` · `/knowledge/figures` · `/knowledge/lab`)**: Static archival monograph library synced from `harry-learn-everything` via `scripts/sync-knowledge.mjs` (`15` numbered chapters, `212` notes, `22` deterministic SVG schematics, `32` offline interactive simulations with KaTeX math and client-side Mermaid rendering). `/knowledge/lab` runs full-`100dvh` inside `SiteChromeShell`, while `/knowledge`, `/knowledge/[slug]`, and `/knowledge/figures` keep `Navbar`, `Footer`, and `SaigonAtmosphere`.
 - **Subpages (`/projects`, `/blog`, `/experience`, `/about`, `/community`, `/resume`)**: Keep the translucent `Navbar`, `Footer`, and `SaigonAtmosphere` horizon backdrop via `SiteChromeShell`.
 
 Every public link in the catalog and scholarly profile must resolve cleanly (HTTP 200) to public repositories, Hugging Face artifacts, or published documentation. Do not link private/404 repositories.
@@ -60,6 +61,7 @@ Every public link in the catalog and scholarly profile must resolve cleanly (HTT
 | Styling | Tailwind CSS 3 + CSS custom properties in `src/app/globals.css` |
 | Fonts | `Space Grotesk` (`--font-display`), `Newsreader` variable optical serif (`--font-serif`), `IBM Plex Mono` (`--font-mono`), `Geist Sans` (`--font-geist-sans`), `Geist Mono` (`--font-geist-mono`) |
 | MDX | `next-mdx-remote` (RSC mode) + `remark-gfm` + `sugar-high` |
+| Knowledge Pipeline | `unified`, `remark-parse`, `remark-gfm`, `remark-math`, `remark-rehype`, `rehype-katex`, `rehype-stringify`, `katex`, `mermaid` |
 | Linter / Formatter | Biome 2 (`biome.json`) + `next lint` |
 | Package manager | npm |
 | Icons | `lucide-react` |
@@ -72,15 +74,20 @@ Every public link in the catalog and scholarly profile must resolve cleanly (HTT
 ```
 harryriddle/
 ├── content/
+│   ├── knowledge/                 # Synced numbered vault chapters (00–95, .md only; excludes external/my-os/)
 │   └── tutorials/                 # MDX tutorials served at /community/tutorials/[slug]
 ├── public/
 │   ├── art/                       # Saigon skyline copperplates (cream & ink) + 6 mixed-media system print plates (plate-*.webp)
 │   ├── blog/                      # Localized blog diagrams
 │   ├── brand/                     # ntc-monogram.svg
 │   ├── figures/                   # Clean SVG technical diagrams for SAGE, LatticeBridge, Tread-Quant, Santa 2026
+│   ├── knowledge-figures/         # 22 deterministic SVG schematics synced for /knowledge/figures
+│   ├── knowledge-lab/             # 32 offline interactive simulations synced for /knowledge/lab
 │   ├── screenshots/               # Cropped application screenshots (appimagectl-main.png)
 │   ├── sprites/                   # 256×256 crisp pixel bust portraits (portrait-builder.webp, portrait-scholar.webp)
 │   └── *.svg / *.png / *.ico      # Company & education logos
+├── scripts/
+│   └── sync-knowledge.mjs         # Idempotent ingestion script generating content/knowledge, public/knowledge-*, and knowledge-index.json
 ├── src/
 │   ├── app/
 │   │   ├── about/page.tsx         # /about — bio, stack, timeline, links
@@ -94,6 +101,11 @@ harryriddle/
 │   │   ├── companies/page.tsx     # Redirects permanently to /experience
 │   │   ├── experience/page.tsx    # /experience — work & education timeline
 │   │   ├── garden/page.tsx        # /garden — Dedicated Living Paper Garden (Uint32Array meadow)
+│   │   ├── knowledge/
+│   │   │   ├── [slug]/page.tsx    # /knowledge/:slug — 3-column monograph reader (KaTeX + Mermaid)
+│   │   │   ├── figures/page.tsx   # /knowledge/figures — 22 SVG schematic gallery with lightbox
+│   │   │   ├── lab/page.tsx       # /knowledge/lab — Full-viewport iframe wrapper for 32 interactive sims
+│   │   │   └── page.tsx           # /knowledge — Knowledge Vault hub & instant explorer
 │   │   ├── og/route.tsx           # /og?title=... — dynamic OG image (1200x630)
 │   │   ├── projects/
 │   │   │   ├── [slug]/page.tsx    # /projects/:slug — system dossier
@@ -113,6 +125,7 @@ harryriddle/
 │   ├── components/
 │   │   ├── atelier/               # Infinite spatial canvas UI (atelier-stage, infinite-canvas, canvas-edges, studio-dock, indepth-drawer, human-ai-loom, catalog)
 │   │   ├── garden/                # Dedicated /garden UI (garden-stage, garden-field, specimen-icons)
+│   │   ├── knowledge/             # Knowledge Vault UI (knowledge-hub, knowledge-article, mermaid-enhancer, figure-gallery, visual-lab-frame)
 │   │   ├── academic-shell.tsx     # Responsive 3-column Academic layout + collapsible Research Log
 │   │   ├── academic-sidebar.tsx   # Left researcher rail + brand icons + live GitHub stars (hidden when 0)
 │   │   ├── brand-icons.tsx        # Monochrome SVG brand marks (GitHub, Hugging Face, X, PyPI, Docs)
@@ -131,6 +144,7 @@ harryriddle/
 │   │   ├── companies.ts           # Work & training history
 │   │   ├── competitiveWork.ts     # Santa 2026, White Circle Halo, Viettel Task 2
 │   │   ├── education.ts           # UIT B.S. Software Engineering
+│   │   ├── knowledge-index.json   # Generated catalog index for /knowledge, CommandPalette, and sitemap.ts
 │   │   ├── openSourceWork.ts      # 4 public GitHub repos shown in Academic sidebar
 │   │   ├── papers.ts              # 3 public manuscripts/artifacts with abstracts & BibTeX
 │   │   ├── products.ts            # 6 curated public systems/OSS/research entries
@@ -138,6 +152,9 @@ harryriddle/
 │   │   └── techStacks.ts          # Technical stack groups for /about
 │   └── lib/
 │       ├── blog-normalize.ts      # Normalizes Notion & imported Markdown
+│       ├── knowledge-markdown.ts  # Markdown → HTML pipeline (GFM, KaTeX, wikilinks, figures, TOC, Mermaid)
+│       ├── knowledge-types.ts     # Shared TypeScript contract & KNOWLEDGE_TRACKS metadata
+│       ├── knowledge.ts           # Server loader for knowledge-index.json and monograph files
 │       ├── notion.ts              # Optional Notion CMS integration (blog posts + database adapters)
 │       └── utils.ts               # cn() and formatDate()
 ├── biome.json
@@ -181,7 +198,7 @@ harryriddle/
 - `ThemeProvider` + inline `<head>` script default to `lighting='morning'` / `theme='light'` when no preference is stored, setting `data-lighting`, `data-theme`, and `colorScheme` before first paint.
 - Persists both `ntc-lighting` (`'morning' | 'golden' | 'night'`) and `ntc-theme` (`'light' | 'dark'`). Legacy `ntc-theme='dark'` maps cleanly to `'night'`.
 - `cycleLighting()` cycles `morning → golden → night → morning` in `WorldHUD`; `toggleTheme()` toggles `morning ↔ night` in the subpage `Navbar`.
-- `SiteChromeShell` omits outer `Navbar`, `Footer`, and `SaigonAtmosphere` on `/`, `/academic`, and `/research`, leaving full viewport control to `WorldStage`.
+- `SiteChromeShell` omits outer `Navbar`, `Footer`, and `SaigonAtmosphere` on `/`, `/systems`, `/academic`, `/garden`, `/story`, `/research`, and `/knowledge/lab`, leaving full viewport control to the studio canvas, pixel garden, or visual lab.
 
 ### Dual-Career Bridge Crossing & World Navigation
 
@@ -196,6 +213,7 @@ Visitors switch between **Builder's Cloud Garden** (`/`) and **Scholar's Study**
 ## 5. Content Rules
 
 - **Strict Public-Only Catalog:** Every URL in `products.ts`, `papers.ts`, `openSourceWork.ts`, `competitiveWork.ts`, `researchLog.ts`, and `academic/page.tsx` must point to live, public HTTP-200 targets.
+- **Knowledge Vault Exclusions:** `external/my-os/` (unverified upstream license), raw `.json` files in `95 - Research and Sources/`, and private `https://github.com/0xharryriddle/learn-hft` repository URLs are intentionally excluded from `scripts/sync-knowledge.mjs` and `/knowledge` pages.
 - **No Duplication on `/`:** Every system appears once across the Builder terrace — Cottage (`house-builder`), cloud pots (`VietQuant`, `Tread-Quant`, `LatticeBridge`), `hermes-pmxt` owl perch, `appimagectl` workbench, plus `SAGE` & Wall of Honors trophies on the Scholar's Study terrace.
 - **Motion Discipline:** Compositor-only transitions (`transform`, `opacity`, `clip-path`), single easing tokens (`--ease-out`, `--ease-in-out`), instant `0ms` command palette, `@media (hover: hover) and (pointer: fine)` hover guards, and `@media (prefers-reduced-motion: reduce)` fallbacks.
 

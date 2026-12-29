@@ -5,7 +5,15 @@ import Footer from '@/components/footer'
 import { Navbar } from '@/components/navbar'
 import { SaigonAtmosphere } from '@/components/saigon-atmosphere'
 
-const FULL_CANVAS_ROUTES = new Set(['/', '/systems', '/academic', '/garden', '/story', '/research'])
+const FULL_CANVAS_ROUTES = new Set([
+  '/',
+  '/systems',
+  '/academic',
+  '/garden',
+  '/story',
+  '/research',
+  '/knowledge/lab',
+])
 
 export function SiteChromeShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()

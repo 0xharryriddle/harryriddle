@@ -1,4 +1,4 @@
-export type StudioTab = 'home' | 'builder' | 'academic' | 'garden' | 'story'
+export type StudioTab = 'home' | 'builder' | 'academic' | 'knowledge' | 'garden' | 'story'
 
 export interface AtelierPostItem {
   slug: string

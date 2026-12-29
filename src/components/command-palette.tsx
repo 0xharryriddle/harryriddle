@@ -1,13 +1,44 @@
 'use client'
 
-import { ArrowRight, BookOpen, Compass, Cpu, FileText, Search, Trophy, X } from 'lucide-react'
+import {
+  ArrowRight,
+  BookOpen,
+  Compass,
+  Cpu,
+  FileText,
+  Library,
+  Search,
+  Trophy,
+  X,
+} from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTheme } from '@/components/theme-provider'
 import { competitiveWork } from '@/data/competitiveWork'
 import { education } from '@/data/education'
+import knowledgeIndexData from '@/data/knowledge-index.json'
 import { papers } from '@/data/papers'
 import { products } from '@/data/products'
+import type { KnowledgeIndexData } from '@/lib/knowledge-types'
+
+const knowledgeIndex = knowledgeIndexData as KnowledgeIndexData
+
+const DEFAULT_KNOWLEDGE_HUB_CODES = [
+  '00',
+  '200',
+  '201',
+  '210',
+  '220',
+  '230',
+  '240',
+  '130',
+  '149',
+  '110',
+  '60',
+  '140',
+] as const
+
+const MAX_KNOWLEDGE_SEARCH_HITS = 40
 
 export interface PalettePostItem {
   slug: string
@@ -22,10 +53,11 @@ interface WorldTarget {
 
 interface PaletteEntry {
   id: string
-  group: 'Pages' | 'Systems' | 'Papers' | 'Honors' | 'Blogs'
+  group: 'Pages' | 'Systems' | 'Papers' | 'Honors' | 'Blogs' | 'Knowledge'
   title: string
   subtitle: string
   meta?: string
+  keywords?: string
   href: string
   external?: boolean
   worldEntityId?: string
@@ -67,6 +99,30 @@ const STATIC_PAGES: PaletteEntry[] = [
     subtitle: 'Manuscripts, SVG diagrams, Wall of Honors, and BibTeX',
     meta: 'academic',
     href: '/academic',
+  },
+  {
+    id: 'page-knowledge',
+    group: 'Pages',
+    title: 'Knowledge Vault (/knowledge)',
+    subtitle: 'Interactive monographs across math, quant, HFT, systems, AI, and fintech',
+    meta: 'knowledge',
+    href: '/knowledge',
+  },
+  {
+    id: 'page-knowledge-lab',
+    group: 'Pages',
+    title: 'Interactive Visual Lab (/knowledge/lab)',
+    subtitle: '32 offline interactive simulations across finance, kernels, and ML',
+    meta: 'lab',
+    href: '/knowledge/lab',
+  },
+  {
+    id: 'page-knowledge-figures',
+    group: 'Pages',
+    title: 'Vector Schematic Gallery (/knowledge/figures)',
+    subtitle: '22 deterministic SVG architecture and math diagrams',
+    meta: 'figures',
+    href: '/knowledge/figures',
   },
   {
     id: 'page-garden',
@@ -158,6 +214,10 @@ function GroupIcon({ group }: { group: PaletteEntry['group'] }) {
           aria-hidden="true"
         />
       )
+    case 'Knowledge':
+      return (
+        <Library className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.5} aria-hidden="true" />
+      )
   }
 }
 
@@ -237,17 +297,58 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
     return [...STATIC_PAGES, ...productEntries, ...paperEntries, ...honorEntries, ...postEntries]
   }, [posts])
 
+  const knowledgeEntries = useMemo<PaletteEntry[]>(
+    () =>
+      knowledgeIndex.notes.map((note) => ({
+        id: `know-${note.slug}`,
+        group: 'Knowledge',
+        title: note.title,
+        subtitle: note.summary ? `${note.chapterTitle} — ${note.summary}` : note.chapterTitle,
+        meta: note.code ? note.code : note.chapterNumber,
+        keywords: [note.code, note.chapterTitle, note.summary, ...note.tags]
+          .join(' ')
+          .toLowerCase(),
+        href: `/knowledge/${note.slug}`,
+      })),
+    [],
+  )
+
+  const defaultKnowledgeEntries = useMemo<PaletteEntry[]>(() => {
+    const picked: PaletteEntry[] = []
+    const seen = new Set<string>()
+    for (const code of DEFAULT_KNOWLEDGE_HUB_CODES) {
+      const idx = knowledgeIndex.notes.findIndex(
+        (note) => note.code === code && !seen.has(note.slug),
+      )
+      if (idx !== -1) {
+        seen.add(knowledgeIndex.notes[idx].slug)
+        picked.push(knowledgeEntries[idx])
+      }
+    }
+    return picked.length > 0 ? picked : knowledgeEntries.slice(0, 12)
+  }, [knowledgeEntries])
+
   const filteredEntries = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return allEntries
-    return allEntries.filter(
+    if (!q) return [...allEntries, ...defaultKnowledgeEntries]
+    const coreMatches = allEntries.filter(
       (entry) =>
         entry.title.toLowerCase().includes(q) ||
         entry.subtitle.toLowerCase().includes(q) ||
         entry.group.toLowerCase().includes(q) ||
         (entry.meta?.toLowerCase().includes(q) ?? false),
     )
-  }, [allEntries, query])
+    const knowledgeMatches = knowledgeEntries
+      .filter(
+        (entry) =>
+          entry.title.toLowerCase().includes(q) ||
+          entry.group.toLowerCase().includes(q) ||
+          (entry.meta?.toLowerCase().includes(q) ?? false) ||
+          (entry.keywords?.includes(q) ?? false),
+      )
+      .slice(0, MAX_KNOWLEDGE_SEARCH_HITS)
+    return [...coreMatches, ...knowledgeMatches]
+  }, [allEntries, defaultKnowledgeEntries, knowledgeEntries, query])
 
   const closePalette = useCallback(() => {
     setPaletteOpen(false)
@@ -390,8 +491,8 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
               setActiveIndex(0)
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search systems, papers, honors, notes"
-            aria-label="Search systems, papers, honors, and notes"
+            placeholder="Search systems, papers, honors, knowledge, notes"
+            aria-label="Search systems, papers, honors, knowledge, and notes"
             className="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
           />
           <button

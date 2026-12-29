@@ -1,7 +1,11 @@
 import type { MetadataRoute } from 'next'
 import { getAllBlogPosts } from '@/app/blog/utils'
 import { getTutorials } from '@/app/community/utils'
+import knowledgeIndexData from '@/data/knowledge-index.json'
 import { products } from '@/data/products'
+import type { KnowledgeIndexData } from '@/lib/knowledge-types'
+
+const knowledgeIndex = knowledgeIndexData as KnowledgeIndexData
 
 export const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://0xharryriddle.dev').replace(
   /\/$/,
@@ -15,6 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '',
     '/systems',
     '/academic',
+    '/knowledge',
+    '/knowledge/lab',
+    '/knowledge/figures',
     '/garden',
     '/story',
     '/blog',
@@ -46,5 +53,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: tutorial.metadata.publishedAt || today,
     }))
 
-  return [...staticRoutes, ...blogRoutes, ...projectRoutes, ...tutorialRoutes]
+  const knowledgeRoutes = knowledgeIndex.notes.map((note) => ({
+    url: `${baseUrl}/knowledge/${note.slug}`,
+    lastModified:
+      note.updated && /^\d{4}-\d{2}-\d{2}/.test(note.updated) ? note.updated.slice(0, 10) : today,
+  }))
+
+  return [...staticRoutes, ...blogRoutes, ...projectRoutes, ...tutorialRoutes, ...knowledgeRoutes]
 }

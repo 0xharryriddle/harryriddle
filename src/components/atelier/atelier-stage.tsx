@@ -52,7 +52,7 @@ export function AtelierStage({
   tab,
   posts,
 }: {
-  tab: Exclude<StudioTab, 'garden'>
+  tab: Exclude<StudioTab, 'garden' | 'knowledge'>
   posts: AtelierPostItem[]
 }) {
   const { theme } = useTheme()
@@ -193,6 +193,12 @@ export function AtelierStage({
                   className="editorial-link ml-1 font-mono text-[11px] text-[var(--ink-muted)]"
                 >
                   CV &amp; experience →
+                </Link>
+                <Link
+                  href="/knowledge"
+                  className="editorial-link ml-1 font-mono text-[11px] text-[var(--ink-muted)]"
+                >
+                  Knowledge vault →
                 </Link>
               </div>
             </section>
@@ -1163,6 +1169,12 @@ export function AtelierStage({
                   className="editorial-link ml-1 font-mono text-[11px] text-[var(--ink-muted)]"
                 >
                   CV →
+                </Link>
+                <Link
+                  href="/knowledge"
+                  className="editorial-link ml-1 font-mono text-[11px] text-[var(--ink-muted)]"
+                >
+                  Knowledge vault →
                 </Link>
               </div>
             </section>
