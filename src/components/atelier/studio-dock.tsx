@@ -9,6 +9,7 @@ const DOCK_TABS: Array<{ id: StudioTab; label: string; href: string }> = [
   { id: 'home', label: 'home', href: '/' },
   { id: 'builder', label: 'builder', href: '/systems' },
   { id: 'academic', label: 'academic', href: '/academic' },
+  { id: 'knowledge', label: 'knowledge', href: '/knowledge' },
   { id: 'garden', label: 'garden', href: '/garden' },
   { id: 'story', label: 'story', href: '/story' },
 ]
@@ -36,7 +37,7 @@ export function StudioDock({ activeTab }: { activeTab: StudioTab }) {
               key={tab.id}
               href={tab.href}
               aria-current={isActive ? 'page' : undefined}
-              className={`press-target inline-flex min-h-[32px] items-center gap-1 whitespace-nowrap rounded-[7px] px-2 py-1.5 font-sans text-[11.5px] leading-none transition-colors sm:gap-1.5 sm:px-3 sm:text-[13px] ${
+              className={`press-target inline-flex min-h-[32px] items-center gap-1 whitespace-nowrap rounded-[7px] px-1.5 py-1.5 font-sans text-[10.5px] leading-none transition-colors sm:gap-1.5 sm:px-2.5 sm:text-[13px] ${
                 isActive
                   ? 'bg-[var(--bg-recess)] font-medium text-[var(--ink-primary)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -48,7 +49,14 @@ export function StudioDock({ activeTab }: { activeTab: StudioTab }) {
                   className="h-1 w-1 shrink-0 rounded-full bg-[var(--accent-primary)]"
                 />
               ) : null}
-              <span>{tab.label}</span>
+              {tab.id === 'knowledge' ? (
+                <>
+                  <span className="sm:hidden">vault</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </>
+              ) : (
+                <span>{tab.label}</span>
+              )}
             </Link>
           )
         })}
@@ -62,7 +70,7 @@ export function StudioDock({ activeTab }: { activeTab: StudioTab }) {
           onClick={cycleLighting}
           aria-label={lightingLabel}
           title={lightingLabel}
-          className="press-target flex h-8 w-7 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:w-8"
+          className="press-target flex h-8 w-6 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:w-8"
         >
           {lighting === 'morning' ? (
             <Sun className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
@@ -77,7 +85,7 @@ export function StudioDock({ activeTab }: { activeTab: StudioTab }) {
           onClick={() => setPaletteOpen(true)}
           aria-label="Open search palette"
           title="Search (/)"
-          className="press-target flex h-8 w-7 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:w-8"
+          className="press-target flex h-8 w-6 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:w-8"
         >
           <Search className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
         </button>

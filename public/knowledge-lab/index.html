@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harry Learn Everything — Interactive Visual Lab (32 Offline Simulations)</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script>(function(){try{var p=new URLSearchParams(window.location.search);var q=p.get("theme");var t=(q==="light"||q==="dark")?q:localStorage.getItem("ntc-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">HLE</div>
+        <div>
+          <div class="brand-title">Visual &amp; Sim Lab</div>
+          <div class="brand-sub">32 offline synthetic labs · Zero CDN</div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input id="sim-search" type="search" placeholder="Tìm bài học / mô phỏng (vd: 221, roofline, raft)..." aria-label="Search simulations" />
+      </div>
+
+      <div class="track-pills" id="track-pills"></div>
+      <nav class="sim-list" id="sim-list" aria-label="Simulation list"></nav>
+    </aside>
+
+    <main class="main-pane">
+      <header class="topbar">
+        <button class="btn icon-btn mobile-only" id="menu-toggle" aria-label="Toggle sidebar">☰</button>
+        <div class="topbar-title">
+          <span class="pill" id="active-track-pill">Track 3</span>
+          <h1 id="active-title">Loading…</h1>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn ghost" href="/knowledge/figures" target="_top">Thư viện 22 SVG</a>
+          <a class="btn ghost" id="note-link" href="/knowledge" target="_top">Mở bài học (.md)</a>
+          <button class="btn ghost" id="theme-toggle" title="Toggle Dark/Light Theme">☀ / ☾</button>
+        </div>
+      </header>
+
+      <section class="intro-strip">
+        <p id="active-desc"></p>
+        <div class="honesty-tag">Synthetic worked-theory simulation · Không chứa lời giải PR/PJ/IQ</div>
+      </section>
+
+      <section class="lab-grid">
+        <div class="card stage-card">
+          <div id="sim-stage" class="sim-stage"></div>
+        </div>
+
+        <aside class="side-panels">
+          <div class="card">
+            <h3>Điều khiển tham số</h3>
+            <div id="sim-controls" class="controls-stack"></div>
+          </div>
+
+          <div class="card">
+            <h3>Số liệu trực tiếp</h3>
+            <div id="sim-metrics" class="metrics-grid"></div>
+          </div>
+
+          <div class="card callout-card">
+            <h3>Giả định ẩn &amp; Lỗi E1–E5</h3>
+            <p id="sim-assumption"></p>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="lab-footer">
+        <span>Harry Learn Everything · 5-Layer Learning OS (Dual Coding + Interactive Check)</span>
+        <span id="sim-count-label">32 / 32 simulations loaded</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="./core.js"></script>
+  <script src="./sims-track3.js"></script>
+  <script src="./sims-track2.js"></script>
+  <script src="./sims-track4.js"></script>
+  <script src="./sims-track1-5-6.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

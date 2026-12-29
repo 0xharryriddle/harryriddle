@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harry Learn Everything — 22 Static SVG Figure Gallery</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .gallery-wrap { max-width: 1320px; margin: 0 auto; padding: 20px 22px 36px; display: flex; flex-direction: column; gap: 16px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+    .fig-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); display: block; }
+    .fig-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .fig-head h2 { margin: 0; font-size: 14.5px; }
+    .fig-links { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+    @media (max-width: 600px) { .gallery-grid { grid-template-columns: 1fr; } }
+  </style>
+  <script>(function(){try{var p=new URLSearchParams(window.location.search);var q=p.get("theme");var t=(q==="light"||q==="dark")?q:localStorage.getItem("ntc-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+</head>
+<body>
+  <div class="gallery-wrap">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="pill">22 Static SVGs</span>
+        <h1>Thư viện Hình minh họa Vector — Harry Learn Everything</h1>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn primary" href="./index.html">← Interactive Sim Lab (32 mô phỏng)</a>
+        <button class="btn ghost" id="theme-toggle">☀ / ☾</button>
+      </div>
+    </header>
+    <p style="margin:0;color:var(--muted);font-size:13px;">Toàn bộ 22 hình SVG sinh tất định bằng <code>scripts/generate_figures.py</code> trên dữ liệu tổng hợp (synthetic worked-theory, offline, zero CDN, không chứa lời giải PR/PJ/IQ).</p>
+    <div class="gallery-grid" id="gallery"></div>
+  </div>
+  <script>
+    const figs = [
+      ["01_layer0_calculus_logsumexp.svg", "01 — Layer 0: Taylor, Riemann & Log-Sum-Exp", "taylor-riemann", "200"],
+      ["02_bayes_base_rate_precision.svg", "02 — Bayes Base-Rate Precision Collapse", "fwer-bayes", "107 / 116"],
+      ["03_compounding_and_return_asymmetry.svg", "03 — Compounding & Volatility Drag", "ledger-finance", "111 / 119"],
+      ["04_orderbook_imbalance_microprice.svg", "04 — Order Book Imbalance & Weighted Midpoint", "orderbook-amm", "118 / 172"],
+      ["05_bond_duration_convexity.svg", "05 — Bond Price-Yield, Duration & Convexity", "ledger-finance", "164"],
+      ["06_options_payoff_and_bsm_value.svg", "06 — Call Option Payoff, BSM & Delta", "ledger-finance", "165 / 213"],
+      ["07_amm_constant_product_slippage.svg", "07 — DeFi AMM x·y=k & Trade Slippage", "orderbook-amm", "171"],
+      ["08_linalg_svd_lauchli_conditioning.svg", "08 — SVD Ellipsoid & Läuchli QR (float64)", "matrix-svd", "202"],
+      ["09_markov_fwer_multiple_testing.svg", "09 — Gambler's Ruin & Multiple Testing FWER", "markov-gambler", "203 / 204"],
+      ["10_infotheory_entropy_kl_js.svg", "10 — Binary Entropy, KL Asymmetry & JS", "logsumexp-kl", "205"],
+      ["11_optimizers_adamw_vs_gd_bowl.svg", "11 — GD vs Momentum vs Adam on Quadratic Bowl", "optimizer-bowl", "206"],
+      ["12_sde_ou_kalman_tracking.svg", "12 — OU Process & 1D Kalman Filter (Joseph)", "sde-kalman", "207 / 208"],
+      ["13_hawkes_intensity_and_xgb_gain.svg", "13 — Hawkes Event Clustering & Branching Ratio", "hawkes-intensity", "212"],
+      ["14_ppo_clip_and_dpo_loss.svg", "14 — PPO Clipped Surrogate & DPO Loss", "rl-ppo-dpo", "214"],
+      ["15_distributed_clocks_truetime_wait.svg", "15 — Quartz Drift & TrueTime Commit Wait (2ε)", "hlc-truetime", "221"],
+      ["16_lsm_bloom_and_tail_fanout.svg", "16 — Bloom Filter FP & Tail Fan-Out", "tail-hedging", "224 / 227"],
+      ["17_olap_io_and_vector_ram_footprint.svg", "17 — OLAP I/O Cut (266.67×) & Vector RAM (98.07×)", "olap-columnar", "228 / 229"],
+      ["18_gpu_roofline_and_kv_memory.svg", "18 — H100-Class Roofline & KV-Cache Scaling", "gpu-roofline", "231"],
+      ["19_speculative_speedup_and_nvfp4_grid.svg", "19 — Speculative Decoding & FP4 E2M1 Grid", "spec-quant-nvfp4", "234 / 237"],
+      ["20_pretraining_zero_and_pipeline_bubbles.svg", "20 — 70B ZeRO Static VRAM & Pipeline Bubbles", "pipeline-bubble", "238"],
+      ["21_post_transformer_hybrid_scaling.svg", "21 — GQA vs Mamba-2 vs Hybrid 1:7 State", "ssm-hybrid-mem", "239"],
+      ["22_usl_queueing_and_agent_passk.svg", "22 — USL Scaling, M/G/1 Knee & Agent pass^k", "usl-queueing", "242 / 243"],
+    ];
+    const g = document.getElementById("gallery");
+    for (const [file, title, simId, notes] of figs) {
+      const card = document.createElement("article");
+      card.className = "fig-card";
+      card.innerHTML = `<div class="fig-head"><h2>${title}</h2><span class="pill">Note ${notes}</span></div>` +
+        `<a href="/knowledge-figures/${file}" target="_blank" rel="noopener"><img src="/knowledge-figures/${file}" alt="${title}" loading="lazy" /></a>` +
+        `<div class="fig-links"><a class="btn" href="./index.html#sim=${simId}">Mở mô phỏng tương tác</a><a class="btn ghost" href="/knowledge-figures/${file}" target="_blank" rel="noopener">Mở SVG gốc</a></div>`;
+      g.appendChild(card);
+    }
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>

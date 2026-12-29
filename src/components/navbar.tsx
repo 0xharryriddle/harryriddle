@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useTheme } from '@/components/theme-provider'
 
 const secondaryLinks = [
+  { href: '/knowledge', label: 'Knowledge' },
   { href: '/garden', label: 'Garden' },
   { href: '/projects', label: 'Systems' },
   { href: '/blog', label: 'Blogs' },
@@ -16,6 +17,7 @@ const mobileMenuLinks = [
   { href: '/', label: 'Home' },
   { href: '/systems', label: 'Builder' },
   { href: '/academic', label: 'Academic' },
+  { href: '/knowledge', label: 'Knowledge' },
   { href: '/garden', label: 'Garden' },
   { href: '/story', label: 'Story' },
   { href: '/projects', label: 'Systems' },
