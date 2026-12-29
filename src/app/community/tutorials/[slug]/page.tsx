@@ -41,16 +41,22 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
 
 function DifficultyBadge({ difficulty }: { difficulty: TutorialDifficulty }) {
   const styles: Record<TutorialDifficulty, string> = {
-    beginner: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-    intermediate: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-    advanced: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+    beginner: 'border-[var(--signal-pass)]/30 bg-[var(--signal-pass)]/10 text-[var(--signal-pass)]',
+    intermediate:
+      'border-[var(--accent-cobalt)]/30 bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)]',
+    advanced:
+      'border-[var(--accent-secondary)]/35 bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]',
+  }
+
+  const labels: Record<TutorialDifficulty, string> = {
+    beginner: 'Beginner',
+    intermediate: 'Intermediate',
+    advanced: 'Advanced',
   }
 
   return (
-    <span
-      className={`px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-md border ${styles[difficulty]}`}
-    >
-      {difficulty}
+    <span className={`rounded-[3px] border px-2 py-0.5 font-mono text-xs ${styles[difficulty]}`}>
+      {labels[difficulty]}
     </span>
   )
 }
@@ -63,46 +69,46 @@ export default function TutorialPage({ params }: { params: { slug: string } }) {
   }
 
   return (
-    <section className="py-8">
-      {/* Back link */}
+    <section className="mx-auto max-w-3xl px-6 pb-12 pt-10 sm:pt-14 lg:px-10">
       <Link
         href="/community"
-        className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors mb-8"
+        className="mb-8 inline-flex items-center gap-1.5 text-sm text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
         Back to community
       </Link>
 
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="title font-semibold text-3xl tracking-tight text-[var(--text-primary)] mb-3">
+      <header className="mb-10 border-b border-[var(--hairline)] pb-8">
+        <h1 className="title font-serif text-3xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-4xl">
           {tutorial.metadata.title}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-3 text-sm">
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
           <DifficultyBadge difficulty={tutorial.metadata.difficulty} />
-          <span className="text-[var(--text-muted)] font-mono text-xs">
+          <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
             {tutorial.metadata.duration}
           </span>
-          <span className="text-[var(--border)]">·</span>
-          <time className="text-[var(--text-muted)] text-xs">
+          <span className="text-[var(--hairline-strong)]" aria-hidden="true">
+            ·
+          </span>
+          <time className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
             {formatDate(tutorial.metadata.publishedAt)}
           </time>
         </div>
 
         {tutorial.metadata.tags && tutorial.metadata.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-4">
+          <div className="mt-4 flex flex-wrap gap-2">
             {tutorial.metadata.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-2.5 py-1 text-xs font-medium rounded-full bg-[var(--accent-light)] text-[var(--accent)] border border-[var(--accent)]/20"
+                className="rounded-md border border-[var(--hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--ink-secondary)]"
               >
                 {tag}
               </span>
             ))}
           </div>
         )}
-      </div>
+      </header>
 
       <article className="prose max-w-none">
         <CustomMDX source={tutorial.content} />

@@ -1,95 +1,75 @@
+import { FileText } from 'lucide-react'
 import Link from 'next/link'
 
 export const metadata = {
   title: 'Resume',
-  description: 'Professional resume and CV.',
+  description: 'Curriculum vitae overview and links to Nguyen Thai Cong work.',
 }
 
 export default function ResumePage() {
   return (
-    <section className="mx-auto max-w-3xl py-8">
-      <div className="mb-8">
-        <p className="signal-label mb-5 font-mono text-xs text-[var(--accent)]">
-          A PDF is not the most current version yet
+    <section className="mx-auto max-w-3xl px-6 pb-12 pt-12 sm:pt-16 lg:px-10">
+      <header className="mb-10">
+        <p className="signal-label mb-4 font-mono text-xs text-[var(--ink-muted)]">
+          Curriculum vitae
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] mb-3">
-          Resume / CV
+        <h1 className="font-serif text-4xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl">
+          Resume and CV
         </h1>
-        <p className="text-[var(--text-secondary)] leading-8 max-w-2xl">
-          I have not published the PDF because the project notes on this site are more useful than a
-          compressed list of technologies. For the current version of my work, start with{' '}
-          <Link
-            href="/experience"
-            className="text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)] transition-colors"
-          >
+        <p className="mt-6 max-w-2xl text-base leading-7 text-[var(--ink-secondary)]">
+          A printable PDF is held back while active manuscripts and software systems remain in
+          motion. For the current record of engineering and research work, inspect{' '}
+          <Link href="/experience" className="prose-link">
             experience
           </Link>
           ,{' '}
-          <Link
-            href="/projects"
-            className="text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)] transition-colors"
-          >
-            projects
+          <Link href="/projects" className="prose-link">
+            systems
           </Link>
-          , then look at the{' '}
-          <Link
-            href="/research"
-            className="text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)] transition-colors"
-          >
-            research
-          </Link>{' '}
-          page for the questions behind those projects.
+          , and the{' '}
+          <Link href="/academic" className="prose-link">
+            academic profile
+          </Link>
+          .
         </p>
+      </header>
+
+      <div className="mb-10 grid gap-4 sm:grid-cols-3">
+        <div className="border border-[var(--hairline-strong)] bg-[var(--bg-surface)] p-5">
+          <p className="font-mono text-xs text-[var(--ink-muted)]">Education</p>
+          <p className="mt-2 font-serif text-2xl font-medium text-[var(--ink-primary)] tabular-nums">
+            B.S. 2025
+          </p>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">Software Engineering · UIT</p>
+        </div>
+        <div className="border border-[var(--hairline-strong)] bg-[var(--bg-surface)] p-5">
+          <p className="font-mono text-xs text-[var(--ink-muted)]">Focus</p>
+          <p className="mt-2 font-serif text-2xl font-medium text-[var(--ink-primary)]">
+            AI &amp; Quant
+          </p>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+            Agents, Rust &amp; formal systems
+          </p>
+        </div>
+        <div className="border border-[var(--hairline-strong)] bg-[var(--bg-surface)] p-5">
+          <p className="font-mono text-xs text-[var(--ink-muted)]">Location</p>
+          <p className="mt-2 font-serif text-2xl font-medium text-[var(--ink-primary)]">HCMC</p>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">Ho Chi Minh City, Vietnam</p>
+        </div>
       </div>
 
-      {/* Stats cards */}
-      <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <div className="p-5 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">
-            Experience
-          </p>
-          <p className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">2+ yrs</p>
-          <p className="text-sm text-[var(--text-secondary)]">Blockchain &amp; Fullstack</p>
-        </div>
-        <div className="p-5 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">
-            Focus
-          </p>
-          <p className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">Web3</p>
-          <p className="text-sm text-[var(--text-secondary)]">Polkadot &amp; Substrate</p>
-        </div>
-        <div className="p-5 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">
-            Based in
-          </p>
-          <p className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">VN</p>
-          <p className="text-sm text-[var(--text-secondary)]">Vietnam</p>
-        </div>
-      </div>
-
-      {/* Download placeholder */}
-      <div className="p-10 rounded-xl border border-dashed border-[var(--border)] text-center">
-        <svg
-          className="w-12 h-12 mx-auto mb-3 text-[var(--text-muted)]"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
+      <div className="border border-[var(--hairline-strong)] bg-[var(--bg-surface)] p-10 text-center">
+        <FileText
+          className="mx-auto mb-3 h-7 w-7 text-[var(--ink-muted)]"
           strokeWidth={1.5}
           aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
-          />
-        </svg>
-        <h3 className="font-medium text-[var(--text-primary)] mb-1">Resume PDF</h3>
-        <p className="text-sm text-[var(--text-secondary)] max-w-sm mx-auto">
-          I will add the PDF after the experience, links, and project descriptions match the work shown
-          on this site.
+        />
+        <h2 className="font-medium text-[var(--ink-primary)]">PDF edition</h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--ink-secondary)]">
+          A formatted CV export will be posted once current manuscripts and system links stabilize.
         </p>
-        <span className="inline-block mt-4 px-3 py-1 text-[11px] font-medium uppercase tracking-wider rounded-full bg-[var(--accent-light)] text-[var(--accent)] border border-[var(--accent)]/20">
-          Coming Soon
+        <span className="mt-4 inline-block border border-[var(--hairline-strong)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs text-[var(--ink-muted)]">
+          Coming soon
         </span>
       </div>
     </section>

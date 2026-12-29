@@ -1,23 +1,50 @@
-export const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://0xharryriddle.dev'
+import type { MetadataRoute } from 'next'
+import { getAllBlogPosts } from '@/app/blog/utils'
+import { getTutorials } from '@/app/community/utils'
+import { products } from '@/data/products'
 
-export default async function sitemap() {
-  const experimentRoutes = ['voting-escrow-light-client', 'axon-cluster', 'kaizen'].map(
-    (slug) => `/projects/${slug}`,
-  )
-  const routes = [
+export const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://0xharryriddle.dev').replace(
+  /\/$/,
+  '',
+)
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const today = new Date().toISOString().split('T')[0]
+
+  const staticRoutes = [
     '',
-    '/research',
-    '/experience',
-    '/projects',
+    '/systems',
+    '/academic',
+    '/garden',
+    '/story',
     '/blog',
+    '/projects',
+    '/experience',
+    '/about',
     '/community',
     '/resume',
-    '/about',
-    ...experimentRoutes,
   ].map((route) => ({
-      url: `${baseUrl}${route}`,
-      lastModified: new Date().toISOString().split('T')[0],
+    url: `${baseUrl}${route}`,
+    lastModified: today,
+  }))
+
+  const posts = await getAllBlogPosts()
+  const blogRoutes = posts.map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: post.publishedAt || today,
+  }))
+
+  const projectRoutes = products.map((product) => ({
+    url: `${baseUrl}/projects/${product.slug}`,
+    lastModified: today,
+  }))
+
+  const tutorialRoutes = getTutorials()
+    .filter((tutorial) => tutorial.metadata.status === 'published')
+    .map((tutorial) => ({
+      url: `${baseUrl}/community/tutorials/${tutorial.slug}`,
+      lastModified: tutorial.metadata.publishedAt || today,
     }))
 
-  return [...routes]
+  return [...staticRoutes, ...blogRoutes, ...projectRoutes, ...tutorialRoutes]
 }

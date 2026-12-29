@@ -1,50 +1,27 @@
 import Link from 'next/link'
-import { formatDate, getBlogPosts } from '@/app/blog/utils'
-import { getBlogPostsFromNotion } from '@/lib/notion'
+import { formatDate, getAllBlogPosts } from '@/app/blog/utils'
 
 export async function BlogPosts({ limit }: { limit?: number }) {
-  const notionPosts = await getBlogPostsFromNotion().catch(() => [])
-  const staticPosts = getBlogPosts()
-
-  const allPosts =
-    notionPosts.length > 0
-      ? notionPosts.map((post) => ({
-          slug: post.slug,
-          title: post.title,
-          publishedAt: post.publishedAt,
-        }))
-      : staticPosts.map((post) => ({
-          slug: post.slug,
-          title: post.metadata.title,
-          publishedAt: post.metadata.publishedAt,
-        }))
-
-  const sorted = allPosts.sort((a, b) => {
-    if (new Date(a.publishedAt) > new Date(b.publishedAt)) {
-      return -1
-    }
-    return 1
-  })
-
-  const posts = limit ? sorted.slice(0, limit) : sorted
+  const allPosts = await getAllBlogPosts()
+  const posts = limit ? allPosts.slice(0, limit) : allPosts
 
   return (
-    <div className="flex flex-col divide-y divide-[var(--border)] border-b border-[var(--border)]">
+    <div className="flex flex-col divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
       {posts.map((post) => (
         <Link
           key={post.slug}
-          className="
-            group grid gap-2 py-5 transition-colors duration-200
-            sm:grid-cols-[8.5rem_1fr] sm:items-baseline
-          "
           href={`/blog/${post.slug}`}
+          className="group grid gap-1.5 py-4 transition-colors sm:grid-cols-[8.5rem_1fr_auto] sm:items-baseline sm:gap-4"
         >
-          <p className="order-2 text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors sm:order-2">
-            {post.title} <span aria-hidden="true">↗</span>
-          </p>
-          <p className="order-1 font-mono text-xs text-[var(--text-muted)] tabular-nums sm:order-1">
+          <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
             {formatDate(post.publishedAt, false)}
           </p>
+          <p className="font-medium tracking-[-0.01em] text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-primary-text)]">
+            {post.title} <span aria-hidden="true">→</span>
+          </p>
+          <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+            {post.readingTime} min read
+          </span>
         </Link>
       ))}
     </div>
