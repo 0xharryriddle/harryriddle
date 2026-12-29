@@ -1,6 +1,23 @@
 /** @type {import('next').NextConfig} */
 export default {
+  async redirects() {
+    return [
+      {
+        source: '/research',
+        destination: '/academic',
+        permanent: true,
+      },
+      {
+        source: '/companies',
+        destination: '/experience',
+        permanent: true,
+      },
+    ]
+  },
   images: {
+    dangerouslyAllowSVG: true,
+    contentDispositionType: 'attachment',
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       {
         protocol: 'https',

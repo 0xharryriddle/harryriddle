@@ -2,20 +2,33 @@ import Link from 'next/link'
 
 export default function NotFound() {
   return (
-    <section className="py-24 flex items-center justify-center min-h-[60vh]">
-      <div className="text-center max-w-md">
-        <p className="text-6xl font-mono font-bold text-[var(--text-primary)] mb-4">404</p>
-        <p className="text-[var(--text-secondary)] mb-8">This page could not be found.</p>
-        <Link
-          href="/"
-          className="
-            inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
-            bg-[var(--text-primary)] text-[var(--bg-primary)]
-            hover:opacity-90 transition-opacity
-          "
-        >
-          Go home
-        </Link>
+    <section className="flex min-h-[60vh] items-center justify-center px-6 py-24 lg:px-10">
+      <div className="max-w-md text-center">
+        <p className="inline-flex items-center gap-2 font-mono text-xs text-[var(--ink-muted)]">
+          <span className="reg-mark" aria-hidden="true" />
+          Error 404
+        </p>
+        <h1 className="mt-4 font-serif text-5xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-6xl">
+          Page not found
+        </h1>
+        <p className="mt-4 text-sm leading-6 text-[var(--ink-secondary)]">
+          The requested path does not exist or has moved. Return to the main builder edition or
+          inspect the academic index.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/"
+            className="press-target inline-flex h-10 items-center rounded-[2px] bg-[var(--ink-primary)] px-4 text-sm font-medium text-[var(--bg-canvas)] hover:opacity-90"
+          >
+            Builder home
+          </Link>
+          <Link
+            href="/academic"
+            className="press-target inline-flex h-10 items-center rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+          >
+            Academic profile
+          </Link>
+        </div>
       </div>
     </section>
   )

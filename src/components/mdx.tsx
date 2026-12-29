@@ -1,15 +1,19 @@
+import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import React from 'react'
+import remarkGfm from 'remark-gfm'
 import { highlight } from 'sugar-high'
 
 function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
-  const headers = data.headers.map((header, index) => <th key={index}>{header}</th>)
-  const rows = data.rows.map((row, index) => (
-    <tr key={index}>
+  const headers = data.headers.map((header, index) => (
+    <th key={`header-${header}-${index.toString()}`}>{header}</th>
+  ))
+  const rows = data.rows.map((row, rowIndex) => (
+    <tr key={`row-${rowIndex.toString()}-${row[0] ?? ''}`}>
       {row.map((cell, cellIndex) => (
-        <td key={cellIndex}>{cell}</td>
+        <td key={`cell-${rowIndex.toString()}-${cellIndex.toString()}`}>{cell}</td>
       ))}
     </tr>
   ))
@@ -24,105 +28,78 @@ function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
   )
 }
 
-function CustomLink(props: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
-  const href = props.href
-
-  if (!href) return <a {...props} />
+function CustomLink({
+  href,
+  children,
+  className,
+  id,
+  title,
+  'aria-label': ariaLabel,
+  ...rest
+}: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  if (!href) {
+    return (
+      <span className={className} id={id} title={title}>
+        {children}
+      </span>
+    )
+  }
 
   if (href.startsWith('/')) {
     return (
-      <Link href={href} {...(props as any)}>
-        {props.children}
+      <Link href={href} className={className} id={id} title={title} aria-label={ariaLabel}>
+        {children}
       </Link>
     )
   }
 
   if (href.startsWith('#')) {
-    return <a {...props} />
+    return (
+      <a href={href} className={className} id={id} title={title} aria-label={ariaLabel} {...rest}>
+        {children}
+      </a>
+    )
   }
 
-  return <a target="_blank" rel="noopener noreferrer" {...props} />
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      id={id}
+      title={title}
+      aria-label={ariaLabel}
+      {...rest}
+    >
+      {children}
+    </a>
+  )
 }
 
 function RoundedImage({ alt, ...props }: React.ComponentPropsWithoutRef<typeof Image>) {
-  return <Image alt={alt ?? ''} className="rounded-lg" {...props} />
+  return <Image alt={alt ?? ''} className="rounded-lg border border-[var(--hairline)]" {...props} />
 }
 
 function Code({ children, ...props }: React.HTMLAttributes<HTMLElement>) {
-  const codeHTML = highlight(children as string)
-  return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />
+  const rawCode = typeof children === 'string' ? children : String(children ?? '')
+  const codeHTML = highlight(rawCode)
+  return (
+    <code
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: sugar-high returns escaped HTML spans for code syntax highlighting
+      dangerouslySetInnerHTML={{ __html: codeHTML }}
+      {...props}
+    />
+  )
 }
 
-/**
- * Custom <pre> wrapper that:
- * 1. Renders the macOS traffic-lights header bar as real DOM nodes
- *    (not a ::before pseudo-element) so it never scrolls out of view.
- * 2. Wraps the actual <pre> in a div with overflow-x: auto so long code
- *    lines scroll horizontally without breaking the rounded corners.
- */
 function Pre({ children, ...props }: React.HTMLAttributes<HTMLPreElement>) {
   return (
-    <div
-      className="relative my-6 rounded-xl overflow-hidden"
-      style={{
-        background: '#1e1e1e',
-        border: '1px solid rgba(255, 255, 255, 0.06)',
-        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.12)',
-      }}
-    >
-      {/* ── macOS traffic-lights header ── */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '10px 16px',
-          background: '#2d2d2d',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-          flexShrink: 0,
-        }}
-      >
-        <span
-          style={{
-            display: 'inline-block',
-            width: 12,
-            height: 12,
-            borderRadius: '50%',
-            background: '#ff5f57',
-          }}
-        />
-        <span
-          style={{
-            display: 'inline-block',
-            width: 12,
-            height: 12,
-            borderRadius: '50%',
-            background: '#febc2e',
-          }}
-        />
-        <span
-          style={{
-            display: 'inline-block',
-            width: 12,
-            height: 12,
-            borderRadius: '50%',
-            background: '#28c840',
-          }}
-        />
-      </div>
-
-      {/* ── Scrollable code area ── */}
-      <div style={{ overflowX: 'auto', scrollbarWidth: 'none' }} className="prose-scroll">
+    <div className="relative my-6 overflow-hidden rounded-[3px] border border-[var(--hairline-strong)] bg-[var(--code-bg)] text-[#EFECE4]">
+      <div className="prose-scroll overflow-x-auto">
         <pre
           {...props}
-          style={{
-            margin: 0,
-            padding: 0,
-            background: 'transparent',
-            border: 'none',
-            boxShadow: 'none',
-            borderRadius: 0,
-          }}
+          className="m-0 border-0 bg-transparent p-0 font-mono text-sm leading-relaxed shadow-none"
         >
           {children}
         </pre>
@@ -131,26 +108,48 @@ function Pre({ children, ...props }: React.HTMLAttributes<HTMLPreElement>) {
   )
 }
 
+type CalloutType = 'info' | 'warning' | 'danger' | 'success'
+
 function Callout({ children, type = 'info' }: { children: React.ReactNode; type?: string }) {
-  const styles: Record<string, string> = {
-    info: 'border-blue-500/30 bg-blue-500/5 text-blue-200',
-    warning: 'border-yellow-500/30 bg-yellow-500/5 text-yellow-200',
-    danger: 'border-red-500/30 bg-red-500/5 text-red-200',
-    success: 'border-green-500/30 bg-green-500/5 text-green-200',
+  const styles: Record<CalloutType, string> = {
+    info: 'border-[var(--accent-cobalt)]/25 bg-[var(--accent-cobalt-soft)] text-[var(--ink-primary)]',
+    warning:
+      'border-[var(--accent-secondary)]/35 bg-[var(--accent-secondary-soft)] text-[var(--ink-primary)]',
+    danger:
+      'border-[var(--accent-secondary)]/55 bg-[var(--accent-secondary-soft)] text-[var(--ink-primary)]',
+    success: 'border-[var(--signal-pass)]/30 bg-[var(--bg-surface)] text-[var(--ink-primary)]',
   }
 
-  const icons: Record<string, string> = {
-    info: 'ℹ️',
-    warning: '⚠️',
-    danger: '🚨',
-    success: '✅',
+  const iconClasses: Record<CalloutType, string> = {
+    info: 'text-[var(--accent-cobalt)]',
+    warning: 'text-[var(--accent-secondary)]',
+    danger: 'text-[var(--accent-secondary)]',
+    success: 'text-[var(--signal-pass)]',
   }
+
+  const normalizedType: CalloutType =
+    type === 'warning' || type === 'danger' || type === 'success' ? type : 'info'
+
+  const Icon =
+    normalizedType === 'warning'
+      ? AlertTriangle
+      : normalizedType === 'danger'
+        ? ShieldAlert
+        : normalizedType === 'success'
+          ? CheckCircle2
+          : Info
 
   return (
-    <div className={`my-6 rounded-xl border p-4 ${styles[type] ?? styles.info}`}>
+    <div className={`my-6 rounded-[3px] border p-4 ${styles[normalizedType]}`}>
       <div className="flex items-start gap-3">
-        <span className="text-lg">{icons[type] ?? icons.info}</span>
-        <div className="flex-1">{children}</div>
+        <Icon
+          aria-hidden="true"
+          className={`mt-0.5 h-4 w-4 shrink-0 ${iconClasses[normalizedType]}`}
+          strokeWidth={1.75}
+        />
+        <div className="min-w-0 flex-1 text-sm leading-7 text-[var(--ink-secondary)]">
+          {children}
+        </div>
       </div>
     </div>
   )
@@ -167,10 +166,6 @@ function slugify(str: string) {
     .replace(/--+/g, '-')
 }
 
-/**
- * Recursively extract plain text from React children so we can generate
- * a stable slug even when a heading contains inline elements (links, code, etc.)
- */
 function extractText(node: React.ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') {
     return String(node)
@@ -195,6 +190,7 @@ function createHeading(level: number) {
           href: `#${slug}`,
           key: `link-${slug}`,
           className: 'anchor',
+          'aria-label': 'Link to section',
         }),
       ],
       children,
@@ -222,5 +218,18 @@ const components = {
 }
 
 export function CustomMDX(props: React.ComponentPropsWithoutRef<typeof MDXRemote>) {
-  return <MDXRemote {...props} components={{ ...components, ...(props.components ?? {}) }} />
+  const { options, components: extraComponents, ...rest } = props
+  return (
+    <MDXRemote
+      {...rest}
+      options={{
+        ...options,
+        mdxOptions: {
+          ...options?.mdxOptions,
+          remarkPlugins: [remarkGfm, ...(options?.mdxOptions?.remarkPlugins ?? [])],
+        },
+      }}
+      components={{ ...components, ...(extraComponents ?? {}) }}
+    />
+  )
 }

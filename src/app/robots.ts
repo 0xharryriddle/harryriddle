@@ -1,10 +1,14 @@
-export default function robots() {
+import type { MetadataRoute } from 'next'
+
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: '*',
+        allow: '/',
       },
     ],
-    sitemap: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://0xharryriddle.dev'}/sitemap.xml`,
+    sitemap: 'https://0xharryriddle.dev/sitemap.xml',
+    host: 'https://0xharryriddle.dev',
   }
 }

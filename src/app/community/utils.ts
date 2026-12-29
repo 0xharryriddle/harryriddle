@@ -1,5 +1,5 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 
 export type TutorialDifficulty = 'beginner' | 'intermediate' | 'advanced'
 export type TutorialStatus = 'published' | 'in-progress' | 'coming-soon'
@@ -24,22 +24,24 @@ function parseFrontmatter(fileContent: string) {
   const frontMatterLines = frontMatterBlock.trim().split('\n')
   const metadata: Record<string, string | string[]> = {}
 
-  frontMatterLines.forEach((line) => {
+  for (const line of frontMatterLines) {
     const [key, ...valueArr] = line.split(': ')
     let value = valueArr.join(': ').trim()
     value = value.replace(/^['"](.*)['"]$/, '$1')
 
     const trimmedKey = key.trim()
+    if (!trimmedKey) continue
 
     if (trimmedKey === 'tags') {
       metadata[trimmedKey] = value
         .replace(/^\[|\]$/g, '')
         .split(',')
         .map((t) => t.trim().replace(/^['"]|['"]$/g, ''))
+        .filter(Boolean)
     } else {
       metadata[trimmedKey] = value
     }
-  })
+  }
 
   return { metadata: metadata as TutorialMetadata, content }
 }

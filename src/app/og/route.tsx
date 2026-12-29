@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 
 export function GET(request: Request) {
   const url = new URL(request.url)
-  const title = url.searchParams.get('title') || '0xharryriddle'
+  const title = url.searchParams.get('title') || 'Nguyen Thai Cong'
 
   return new ImageResponse(
     <div
@@ -11,80 +11,103 @@ export function GET(request: Request) {
         width: '100%',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#000',
-        backgroundImage:
-          'radial-gradient(ellipse at 20% 50%, rgba(120, 119, 198, 0.15) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(255, 119, 115, 0.12) 0%, transparent 50%)',
+        justifyContent: 'space-between',
+        backgroundColor: '#0B1018',
+        color: '#EFECE4',
+        padding: '72px 80px',
+        border: '1px solid rgba(239, 236, 228, 0.21)',
       }}
     >
+      {/* Top calibration bar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid rgba(155, 174, 200, 0.2)',
+          paddingBottom: '24px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div
+            style={{
+              width: '6px',
+              height: '22px',
+              backgroundColor: '#D4AF6A',
+            }}
+          />
+          <span
+            style={{
+              fontSize: '20px',
+              fontFamily: 'monospace',
+              color: '#B8C1CE',
+              letterSpacing: '0.03em',
+            }}
+          >
+            Nguyen Thai Cong · 0xharryriddle.dev
+          </span>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            padding: '6px 14px',
+            border: '1px solid rgba(212, 175, 106, 0.45)',
+            fontSize: '18px',
+            fontFamily: 'monospace',
+            color: '#EFECE4',
+          }}
+        >
+          N·T·C
+        </div>
+      </div>
+
+      {/* Main title */}
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          padding: '80px',
-          maxWidth: '900px',
+          gap: '24px',
+          maxWidth: '960px',
         }}
       >
-        {/* Traffic lights */}
         <div
           style={{
-            display: 'flex',
-            gap: '12px',
-            marginBottom: '40px',
+            width: '72px',
+            height: '4px',
+            backgroundColor: '#D4AF6A',
           }}
-        >
-          <div
-            style={{
-              width: '18px',
-              height: '18px',
-              borderRadius: '50%',
-              backgroundColor: '#ff5f57',
-            }}
-          />
-          <div
-            style={{
-              width: '18px',
-              height: '18px',
-              borderRadius: '50%',
-              backgroundColor: '#febc2e',
-            }}
-          />
-          <div
-            style={{
-              width: '18px',
-              height: '18px',
-              borderRadius: '50%',
-              backgroundColor: '#28c840',
-            }}
-          />
-        </div>
-
-        {/* Title */}
+        />
         <h1
           style={{
-            fontSize: '64px',
-            fontWeight: 700,
-            color: '#fff',
-            lineHeight: 1.2,
+            fontSize: title.length > 64 ? '50px' : '62px',
+            fontWeight: 500,
+            color: '#EFECE4',
+            lineHeight: 1.12,
+            letterSpacing: '-0.025em',
             margin: 0,
-            textWrap: 'balance',
+            fontFamily: 'Georgia, serif',
           }}
         >
           {title}
         </h1>
+      </div>
 
-        {/* Subtitle */}
-        <p
-          style={{
-            fontSize: '28px',
-            color: '#86868b',
-            marginTop: '24px',
-            fontFamily: 'monospace',
-          }}
-        >
-          0xharryriddle
-        </p>
+      {/* Footer note */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderTop: '1px solid rgba(155, 174, 200, 0.2)',
+          paddingTop: '20px',
+          fontSize: '18px',
+          fontFamily: 'monospace',
+          color: '#8290A3',
+        }}
+      >
+        <span>10.78°N 106.70°E · AI Agents · Quantitative Systems · Formal Proofs</span>
+        <span style={{ color: '#72A6DB' }}>Dual-Edition Portfolio · Builder & Academic</span>
       </div>
     </div>,
     {

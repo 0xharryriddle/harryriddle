@@ -1,78 +1,62 @@
 import Link from 'next/link'
-import { getBlogPosts } from '@/app/blog/utils'
-import { formatDate } from '@/lib/utils'
-import { getBlogPostsFromNotion } from '@/lib/notion'
+import { formatDate, getAllBlogPosts } from '@/app/blog/utils'
 
 export const metadata = {
-  title: 'Writing',
+  title: 'Blogs',
   description:
-    'Technical notes on light clients, blockchain infrastructure, and systems built through research.',
+    'Technical blog posts by Nguyen Thai Cong on quantitative systems, agentic AI, Polkadot light clients, and implementation details.',
 }
 
 export default async function BlogPage() {
-  const notionPosts = await getBlogPostsFromNotion().catch(() => [])
-  const staticPosts = getBlogPosts()
-
-  const posts =
-    notionPosts.length > 0
-      ? notionPosts
-      : staticPosts.map((post) => ({
-          slug: post.slug,
-          title: post.metadata.title,
-          publishedAt: post.metadata.publishedAt,
-          summary: post.metadata.summary,
-          tags: post.metadata.tags ?? [],
-          image: post.metadata.image,
-          content: post.content,
-        }))
-
-  posts.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+  const posts = await getAllBlogPosts()
 
   return (
-    <section className="mx-auto max-w-3xl pb-8 pt-16 sm:pt-24">
-      <header className="mb-16 max-w-2xl sm:mb-20">
-        <p className="mb-5 font-mono text-xs text-[var(--text-muted)]">Notes from the workbench</p>
-        <h1 className="text-4xl font-medium tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
-          Writing
+    <section className="mx-auto max-w-3xl px-6 pb-12 pt-14 sm:pt-20 lg:px-10">
+      <header className="mb-14 max-w-2xl sm:mb-16">
+        <p className="signal-label mb-4 font-mono text-xs text-[var(--ink-muted)]">
+          Technical blog posts
+        </p>
+        <h1 className="font-editorial text-4xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl">
+          Blogs
         </h1>
-        <p className="mt-6 text-lg leading-8 text-[var(--text-secondary)]">
-          Technical studies, implementation notes, and field observations from learning how
-          decentralized systems work below their public interfaces.
+        <p className="mt-6 text-lg leading-8 text-[var(--ink-secondary)]">
+          Technical blog posts documenting architecture tradeoffs, protocol internals, and
+          implementation details worth keeping after a release.
         </p>
       </header>
 
-      <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+      <div className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
         {posts.map((post, index) => (
           <Link
             key={post.slug}
             href={`/blog/${post.slug}`}
-            className="group grid gap-4 py-8 sm:grid-cols-[3rem_1fr_8.5rem] sm:py-10"
+            className="group grid gap-4 py-8 transition-colors sm:grid-cols-[3rem_1fr_10.5rem] sm:py-10"
           >
-            <p className="font-mono text-xs text-[var(--text-muted)]">
+            <p className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
               {String(index + 1).padStart(2, '0')}
             </p>
             <div>
-              <h2 className="text-xl font-medium tracking-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
-                {post.title} <span aria-hidden="true">→</span>
+              <h2 className="font-editorial text-xl font-medium tracking-[-0.015em] text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-cobalt)] sm:text-[1.35rem]">
+                {post.title}{' '}
+                <span aria-hidden="true" className="text-[var(--ink-muted)]">
+                  →
+                </span>
               </h2>
-              <p className="mt-3 max-w-2xl leading-7 text-[var(--text-secondary)]">
-                {post.summary}
-              </p>
-              <div className="mt-4 font-mono text-xs leading-6 text-[var(--text-muted)]">
-                {post.tags && post.tags.length > 0 && (
-                  <span>{post.tags.join(' · ')}</span>
-                )}
+              <p className="mt-3 max-w-2xl leading-7 text-[var(--ink-secondary)]">{post.summary}</p>
+              <div className="mt-4 font-mono text-xs leading-6 text-[var(--ink-muted)]">
+                {post.tags.length > 0 && <span>{post.tags.join(' · ')}</span>}
                 <span className="sm:hidden">
-                  {post.tags && post.tags.length > 0 ? ' · ' : ''}
-                  <time className="tabular-nums">
-                    {formatDate(post.publishedAt, false)}
-                  </time>
+                  {post.tags.length > 0 ? ' · ' : ''}
+                  <time className="tabular-nums">{formatDate(post.publishedAt, false)}</time>
+                  {' · '}
+                  <span className="tabular-nums">{post.readingTime} min read</span>
                 </span>
               </div>
             </div>
-            <time className="hidden font-mono text-xs tabular-nums text-[var(--text-muted)] sm:block sm:text-right">
-              {formatDate(post.publishedAt, false)}
-            </time>
+            <div className="hidden text-right font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:block">
+              <time className="block">{formatDate(post.publishedAt, false)}</time>
+              <span className="mt-1 block">{post.readingTime} min read</span>
+            </div>
           </Link>
         ))}
       </div>

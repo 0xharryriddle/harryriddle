@@ -1,8 +1,8 @@
-import type { Config } from 'tailwindcss'
 import typography from '@tailwindcss/typography'
+import type { Config } from 'tailwindcss'
 
 const config: Config = {
-  darkMode: 'media',
+  darkMode: ['selector', '[data-theme="dark"]'],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -11,17 +11,23 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
         sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-geist-mono)', 'ui-monospace', 'monospace'],
+        mono: ['var(--font-mono)', 'var(--font-geist-mono)', 'monospace'],
       },
-      animation: {
-        'fade-in': 'fadeIn 0.5s ease-out',
-      },
-      keyframes: {
-        fadeIn: {
-          from: { opacity: '0', transform: 'translateY(8px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
-        },
+      colors: {
+        canvas: 'var(--bg-canvas)',
+        surface: 'var(--bg-surface)',
+        recess: 'var(--bg-recess)',
+        subtle: 'var(--bg-subtle)',
+        ink: 'var(--ink-primary)',
+        'ink-secondary': 'var(--ink-secondary)',
+        'ink-muted': 'var(--ink-muted)',
+        cobalt: 'var(--accent-cobalt)',
+        champagne: 'var(--accent-primary)',
+        secondary: 'var(--accent-secondary)',
+        pass: 'var(--signal-pass)',
       },
     },
   },

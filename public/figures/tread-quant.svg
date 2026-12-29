@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 152" width="240" height="152" role="img" aria-labelledby="tread-title">
+  <title id="tread-title">Tread-Quant executable-reward post-training loop</title>
+  <rect width="240" height="152" fill="#FCFBF7"/>
+
+  <defs>
+    <marker id="arr-cob3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#0847C4"/>
+    </marker>
+    <marker id="arr-verm3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#D44E26"/>
+    </marker>
+    <marker id="arr-ink3" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#151412"/>
+    </marker>
+  </defs>
+
+  <!-- Header -->
+  <text x="12" y="16" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8" font-weight="600" fill="#151412">Tread-Quant · Post-Training Loop</text>
+  <line x1="12" y1="22" x2="228" y2="22" stroke="#151412" stroke-opacity="0.14" stroke-width="0.8"/>
+
+  <!-- Top-Left: Policy Models -->
+  <rect x="12" y="34" width="94" height="34" rx="3" fill="#F6F3EC" stroke="#151412" stroke-width="1.1"/>
+  <text x="59" y="47" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.8" font-weight="600" fill="#151412">Policy Models</text>
+  <text x="59" y="59" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.3" fill="#4D4A44">Qwen3-4B · GPT-OSS-20B</text>
+
+  <!-- Top-Right: Sandboxed Backtest -->
+  <rect x="134" y="34" width="94" height="34" rx="3" fill="#EEF3FB" stroke="#0847C4" stroke-width="1.2"/>
+  <text x="181" y="47" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.8" font-weight="600" fill="#0847C4">Sandboxed Backtest</text>
+  <text x="181" y="59" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.3" fill="#151412">Time-causal replay</text>
+
+  <!-- Bottom-Right: Oracle Leakage & Cost Grader (Critical Gate) -->
+  <rect x="134" y="96" width="94" height="34" rx="3" fill="#FBF0EC" stroke="#D44E26" stroke-width="1.5"/>
+  <text x="181" y="109" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.5" font-weight="700" fill="#D44E26">Leakage &amp; Cost Grader</text>
+  <text x="181" y="121" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.3" fill="#151412">Oracle + fee audit</text>
+
+  <!-- Bottom-Left: SFT / GRPO Update -->
+  <rect x="12" y="96" width="94" height="34" rx="3" fill="#EEF3FB" stroke="#0847C4" stroke-width="1.2"/>
+  <text x="59" y="109" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.8" font-weight="600" fill="#0847C4">SFT / GRPO Update</text>
+  <text x="59" y="121" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.3" fill="#151412">Weight-space merge</text>
+
+  <!-- Arrow Top: Policy -> Backtest -->
+  <line x1="106" y1="51" x2="131" y2="51" stroke="#0847C4" stroke-width="1.2" marker-end="url(#arr-cob3)"/>
+  <text x="120" y="45" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.6" fill="#4D4A44">code</text>
+
+  <!-- Arrow Right: Backtest -> Grader -->
+  <line x1="181" y1="68" x2="181" y2="93" stroke="#D44E26" stroke-width="1.2" marker-end="url(#arr-verm3)"/>
+  <text x="187" y="84" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.6" fill="#4D4A44">trace</text>
+
+  <!-- Arrow Bottom: Grader -> SFT/GRPO -->
+  <line x1="134" y1="113" x2="109" y2="113" stroke="#0847C4" stroke-width="1.2" marker-end="url(#arr-cob3)"/>
+  <text x="120" y="107" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.6" fill="#D44E26">reward</text>
+
+  <!-- Arrow Left: SFT/GRPO -> Policy -->
+  <line x1="59" y1="96" x2="59" y2="71" stroke="#151412" stroke-width="1.2" marker-end="url(#arr-ink3)"/>
+  <text x="51" y="84" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.6" fill="#151412">Δθ</text>
+
+  <!-- Footer -->
+  <text x="12" y="144" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.6" fill="#706B62">Contract: research_correct · holdout isolated</text>
+</svg>

@@ -1,28 +1,29 @@
+import Image from 'next/image'
 import { companies } from '@/data/companies'
 import { education } from '@/data/education'
-import { getExperienceFromNotion, type NotionExperienceEntry } from '@/lib/notion'
 
 export const metadata = {
   title: 'Experience',
-  description: 'Professional work, technical training, and the engineering practice behind it.',
+  description:
+    'Nguyen Thai Cong: production engineering at Sense ERP, LearnWeb3 technical training, UIT Software Engineering degree, and systems tooling.',
 }
 
 const workingSet = [
   {
-    area: 'Protocol and systems',
-    tools: 'Rust · Go · TypeScript · Solidity · Polkadot · Ethereum',
+    area: 'AI and quantitative systems',
+    tools: 'Python · Rust · Polars · DuckDB · PyTorch · SFT/GRPO · MCP',
+  },
+  {
+    area: 'Protocol and verification',
+    tools: 'Rust · TLA+ · Solidity · Polkadot · Smoldot · GKR / Lattice folding',
   },
   {
     area: 'Product engineering',
-    tools: 'C# · ASP.NET Core · Flutter · React · Next.js',
+    tools: 'C# · ASP.NET Core · TypeScript · Next.js · Flutter · GTK4',
   },
   {
-    area: 'Data and services',
-    tools: 'PostgreSQL · Redis · MongoDB · REST APIs',
-  },
-  {
-    area: 'Delivery',
-    tools: 'Docker · GitHub Actions · Linux · Vercel · Cloudflare',
+    area: 'Data and delivery',
+    tools: 'PostgreSQL · SQLite · Redis · Docker · GitHub Actions · Linux',
   },
 ]
 
@@ -31,6 +32,7 @@ interface TimelineEntryProps {
   title: string
   organization: string
   url: string
+  logo?: string
   startDate: string
   endDate: string | null
   description: string
@@ -56,6 +58,7 @@ function TimelineEntry({
   title,
   organization,
   url,
+  logo,
   startDate,
   endDate,
   description,
@@ -64,105 +67,106 @@ function TimelineEntry({
   const period = formatPeriod(startDate, endDate)
 
   return (
-    <article className="grid gap-5 py-9 sm:grid-cols-[3rem_1fr_9rem] sm:py-10">
-      <p className="font-mono text-xs text-[var(--text-muted)]">{index}</p>
+    <article className="grid gap-4 py-8 sm:grid-cols-[3rem_1fr_9.5rem] sm:py-9">
+      <div className="flex items-start gap-3 sm:block">
+        {logo ? (
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--hairline-strong)] bg-[#FCFBF8] p-1.5">
+            <Image
+              src={logo}
+              alt={`${organization} logo`}
+              width={28}
+              height={28}
+              loading="eager"
+              unoptimized
+              className="h-full w-full object-contain"
+            />
+          </div>
+        ) : (
+          <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">{index}</p>
+        )}
+      </div>
       <div>
-        <h3 className="text-xl font-medium tracking-tight text-[var(--text-primary)]">{title}</h3>
+        <h3 className="font-serif text-xl font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+          {title}
+        </h3>
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="editorial-link mt-2 inline-block text-sm"
+          className="editorial-link mt-1.5 inline-block text-sm"
         >
           {organization} ↗
         </a>
-        <p className="mt-3 font-mono text-xs text-[var(--text-muted)] sm:hidden">{period}</p>
-        <p className="mt-5 leading-7 text-[var(--text-secondary)]">{description}</p>
+        <p className="mt-2 font-mono text-xs text-[var(--ink-muted)] tabular-nums sm:hidden">
+          {period}
+        </p>
+        <p className="mt-4 text-sm leading-7 text-[var(--ink-secondary)]">{description}</p>
         {highlights.length > 0 && (
-          <ul className="mt-5 space-y-3">
+          <ul className="mt-4 space-y-2">
             {highlights.map((highlight) => (
               <li
                 key={highlight}
-                className="grid grid-cols-[1rem_1fr] gap-2 text-sm leading-7 text-[var(--text-secondary)]"
+                className="flex items-baseline gap-2.5 text-sm leading-6 text-[var(--ink-secondary)]"
               >
-                <span aria-hidden="true" className="text-[var(--text-muted)]">
-                  —
-                </span>
+                <span className="reg-mark translate-y-[-1px]" aria-hidden="true" />
                 <span>{highlight}</span>
               </li>
             ))}
           </ul>
         )}
       </div>
-      <p className="hidden font-mono text-xs leading-5 text-[var(--text-muted)] sm:block sm:text-right">
+      <p className="hidden font-mono text-xs leading-5 text-[var(--ink-muted)] tabular-nums sm:block sm:text-right">
         {period}
       </p>
     </article>
   )
 }
 
-export default async function ExperiencePage() {
-  const notionEntries = await getExperienceFromNotion().catch(() => [])
-
-  const entries: NotionExperienceEntry[] = notionEntries.length
-    ? notionEntries
-    : [
-        ...companies.map((entry) => ({
-          kind: (entry.role === 'Blockchain Developer Student'
-            ? 'Training'
-            : 'Work') as NotionExperienceEntry['kind'],
-          title: entry.role,
-          organization: entry.name,
-          startDate: entry.startDate,
-          endDate: entry.endDate,
-          description: entry.description,
-          highlights: entry.highlights,
-          href: entry.url,
-        })),
-        ...education.map((entry) => ({
-          kind: 'Education' as NotionExperienceEntry['kind'],
-          title: entry.degree,
-          organization: entry.institution,
-          startDate: entry.startDate,
-          endDate: entry.endDate,
-          description: entry.description,
-          highlights: [] as string[],
-          href: entry.url,
-        })),
-      ]
-
-  const professionalWork = entries.filter((entry) => entry.kind === 'Work')
-  const technicalTraining = entries.filter((entry) => entry.kind === 'Training')
-  const educationEntries = entries.filter((entry) => entry.kind === 'Education')
+export default function ExperiencePage() {
+  const professionalWork = companies.filter(
+    (entry) => entry.role !== 'Blockchain Developer Student',
+  )
+  const technicalTraining = companies.filter(
+    (entry) => entry.role === 'Blockchain Developer Student',
+  )
 
   return (
-    <section className="mx-auto max-w-3xl pb-8 pt-16 sm:pt-24">
-      <header className="mb-20 max-w-2xl sm:mb-28">
-        <p className="mb-5 font-mono text-xs text-[var(--text-muted)]">
-          Production systems · Protocols · Product engineering
+    <section className="mx-auto max-w-3xl px-6 pb-12 pt-12 sm:pt-16 lg:px-10">
+      <header className="mb-16 max-w-2xl sm:mb-20">
+        <p className="signal-label mb-4 font-mono text-xs text-[var(--ink-muted)]">
+          Sense ERP · LearnWeb3 · UIT
         </p>
-        <h1 className="max-w-[16ch] text-4xl font-medium leading-[1.08] tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
-          Engineering is where a technical claim meets operational reality.
+        <h1 className="font-serif text-4xl font-medium leading-[1.1] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl">
+          Most engineering lessons came from software somebody needed tomorrow.
         </h1>
-        <p className="mt-8 text-lg leading-8 text-[var(--text-secondary)]">
-          My experience spans production full-stack systems and independent blockchain work. I care
-          about the boundary between architecture and the details that make it survive real users,
-          real data, and imperfect infrastructure.
+        <p className="mt-6 text-base leading-7 text-[var(--ink-secondary)]">
+          At Sense ERP, I build full-stack modules across ASP.NET Core APIs, PostgreSQL and Redis
+          queries, and Flutter clients. Shipping inside an existing product teaches constraint
+          discipline: preserving old data, cutting query latency, and keeping contracts legible for
+          QA and the next engineer.
+        </p>
+        <p className="mt-4 text-base leading-7 text-[var(--ink-secondary)]">
+          Earlier technical training at LearnWeb3 and my Software Engineering degree at UIT grounded
+          my protocol work, which now runs alongside quantitative verification and agentic developer
+          tools.
         </p>
       </header>
 
-      <section className="mb-24 sm:mb-32" aria-labelledby="work-title">
+      <section className="mb-16 sm:mb-20" aria-labelledby="work-title">
         <div className="section-heading">
-          <h2 id="work-title">Professional work</h2>
+          <h2 id="work-title" className="font-serif text-xl font-medium">
+            Professional work
+          </h2>
         </div>
-        <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
+        <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
           {professionalWork.map((entry, index) => (
             <TimelineEntry
-              key={`${entry.kind}-${entry.organization}`}
+              key={entry.id}
               index={String(index + 1).padStart(2, '0')}
-              title={entry.title}
-              organization={entry.organization}
-              url={entry.href}
+              title={entry.role}
+              organization={entry.name}
+              url={entry.url}
+              logo={entry.logo}
               startDate={entry.startDate}
               endDate={entry.endDate}
               description={entry.description}
@@ -172,43 +176,50 @@ export default async function ExperiencePage() {
         </div>
       </section>
 
-      <section className="mb-24 sm:mb-32" aria-labelledby="training-title">
-        <div className="section-heading">
-          <h2 id="training-title">Technical training</h2>
-        </div>
-        <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
-          {technicalTraining.map((entry, index) => (
-            <TimelineEntry
-              key={`${entry.kind}-${entry.organization}`}
-              index={String(index + 1).padStart(2, '0')}
-              title={entry.title}
-              organization={entry.organization}
-              url={entry.href}
-              startDate={entry.startDate}
-              endDate={entry.endDate}
-              description={entry.description}
-              highlights={entry.highlights}
-            />
-          ))}
-        </div>
-      </section>
+      {technicalTraining.length > 0 && (
+        <section className="mb-16 sm:mb-20" aria-labelledby="training-title">
+          <div className="section-heading">
+            <h2 id="training-title" className="font-serif text-xl font-medium">
+              Technical training
+            </h2>
+          </div>
+          <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
+            {technicalTraining.map((entry, index) => (
+              <TimelineEntry
+                key={entry.id}
+                index={String(index + 1).padStart(2, '0')}
+                title={entry.role}
+                organization={entry.name}
+                url={entry.url}
+                logo={entry.logo}
+                startDate={entry.startDate}
+                endDate={entry.endDate}
+                description={entry.description}
+                highlights={entry.highlights}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section className="mb-24 sm:mb-32" aria-labelledby="education-title">
+      <section className="mb-16 sm:mb-20" aria-labelledby="education-title">
         <div className="section-heading">
-          <h2 id="education-title">Education</h2>
+          <h2 id="education-title" className="font-serif text-xl font-medium">
+            Education
+          </h2>
         </div>
-        <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
-          {educationEntries.map((entry, index) => (
+        <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
+          {education.map((entry, index) => (
             <TimelineEntry
-              key={`${entry.kind}-${entry.organization}`}
+              key={entry.id}
               index={String(index + 1).padStart(2, '0')}
-              title={entry.title}
-              organization={entry.organization}
-              url={entry.href}
+              title={entry.degree}
+              organization={entry.institution}
+              url={entry.url}
+              logo={entry.logo}
               startDate={entry.startDate}
               endDate={entry.endDate}
               description={entry.description}
-              highlights={entry.highlights}
             />
           ))}
         </div>
@@ -216,16 +227,20 @@ export default async function ExperiencePage() {
 
       <section aria-labelledby="working-set-title">
         <div className="section-heading">
-          <h2 id="working-set-title">Working set</h2>
+          <h2 id="working-set-title" className="font-serif text-xl font-medium">
+            Working set
+          </h2>
         </div>
-        <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
+        <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
           {workingSet.map((group, index) => (
-            <div key={group.area} className="grid gap-4 py-6 sm:grid-cols-[3rem_11rem_1fr]">
-              <p className="font-mono text-xs text-[var(--text-muted)]">
+            <div key={group.area} className="grid gap-3 py-5 sm:grid-cols-[3rem_13rem_1fr]">
+              <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </p>
-              <h3 className="font-medium tracking-tight text-[var(--text-primary)]">{group.area}</h3>
-              <p className="leading-7 text-[var(--text-secondary)]">{group.tools}</p>
+              <h3 className="text-sm font-medium text-[var(--ink-primary)]">{group.area}</h3>
+              <p className="font-mono text-xs leading-6 text-[var(--ink-secondary)]">
+                {group.tools}
+              </p>
             </div>
           ))}
         </div>

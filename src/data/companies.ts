@@ -18,7 +18,7 @@ export const companies: Company[] = [
     startDate: '2025-03-01',
     endDate: null,
     description:
-      'Building production-grade fullstack applications with C# / ASP.NET Core and Flutter.',
+      'At Sense ERP, I build product features across ASP.NET Core APIs and Flutter screens. The work includes PostgreSQL queries, Redis-backed flows, and fitting new behavior into an existing ERP product.',
     highlights: [
       'Developed fullstack enterprise ERP modules using C# with ASP.NET Core and Flutter for mobile',
       'Designed and implemented RESTful APIs integrating with PostgreSQL and Redis for data persistence and caching',
@@ -35,7 +35,7 @@ export const companies: Company[] = [
     startDate: '2023-06-01',
     endDate: null,
     description:
-      'Studied smart contract development, DeFi protocols, and decentralized application architecture.',
+      'LearnWeb3 was my structured route into Solidity. I used its tracks to build token, NFT, and DeFi exercises, deploy to test networks, and get comfortable reading contract code.',
     highlights: [
       'Built smart contracts in Solidity covering token standards (ERC-20, ERC-721), DeFi primitives, and access control patterns',
       'Developed and deployed dApps interacting with Ethereum and test networks using Hardhat and ethers.js',

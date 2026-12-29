@@ -32,14 +32,22 @@ These rules apply for **every interaction** with this codebase. Follow them with
 | **Owner** | Nguyen Thai Cong (alias: `0xharryriddle`) |
 | **Live URL** | https://0xharryriddle.dev |
 | **GitHub** | https://github.com/0xharryriddle |
+| **Hugging Face** | https://huggingface.co/0xharryriddle |
 | **X (Twitter)** | https://x.com/0xHarryNguyenVN |
-| **Role** | Blockchain Researcher & Engineer, Fullstack Developer |
-| **Location** | Vietnam 🇻🇳 |
-| **Focus** | Polkadot, Substrate, Web3, DeFi, cross-chain technology |
+| **Role** | Independent Researcher & Systems Engineer |
+| **Location** | Ho Chi Minh City, Vietnam |
+| **Focus** | AI Agents, Post-Training, Quantitative Systems, Formal Protocol Verification |
 
-This is a **personal portfolio website** — not a SaaS product, not a blog platform.
-Every feature should reinforce the owner's professional identity as a serious
-blockchain researcher & engineer. Prefer depth over breadth; quality over quantity.
+This is a **two-layer archival studio portfolio** inspired by the spatial depth of `binhph.am` and the calm botanical minimalism of `garden.binhph.am`, unified by the thesis **"Maximize Human Potential"** (mastering and befriending AI like a new industrial revolution):
+- **Infinite Spatial Canvas (`/` · `/systems` · `/academic` · `/story`)**: Seamless `100dvh` drafting-paper canvas (`AtelierStage` + `InfiniteCanvas` + floating bottom-right `StudioDock` with `home · builder · academic · garden · story`, lighting toggle, and `/` search):
+  - **`/` (`home`)**: Manifesto + interactive **Human × AI Companion** ritual where visitors drag or click 3 artifact tokens (`15-Trap Oracle`, `GRPO Trace`, `TLA+ Proof`) onto the companion for real README-verified receipts, plus portals to Builder, Academic, and Garden.
+  - **`/systems` (`builder`)**: Spatial constellation of 6 public builds (`VietQuant`, `Tread-Quant`, `LatticeBridge`, `hermes-pmxt`, `appimagectl`, `SAGE`), print plates, curved Bezier connectors, Experience & Roots card, and calm `InDepthDrawer`.
+  - **`/academic` (`academic`)**: Calm scholar bio, Research Trajectory, clickable SVG paper diagrams, Wall of Honors (`Santa 2026`, `Halo`, `Viettel AI`, `UIT`), Research Log preview, and `InDepthDrawer` with Abstract, figure lightbox, and 1-click Copy BibTeX.
+  - **`/story` (`story`)**: Horizontal 3-act chronicle tracing first principles → industrial AI leverage → verifiable AI collaboration.
+- **Dedicated Solarpunk Pixel Garden (`/garden`)**: Serene borderless split inspired by `garden.binhph.am` (`GardenStage` + `GardenField` + `src/garden/` `Uint32Array` pixel-buffer engine with `draw-botanicals.ts` & `draw-actors.ts`) featuring blank archival paper (`#FAF7EF` morning, `#F7EFE2` golden, `#0B1018` night), multi-tone wind-swaying botanical specimens (`quant-bloom`, `tread-bot` cedar vine-draped candlestick easel with moss-capped tuning robot, `coin-lotus`, `bot-sprout`, `laurel-crown`, `folio-bloom`), 3 large (`38–64` CSS px) moss-harmonized ceramic/terracotta/brass roaming robots (`humanoid`, `mars-rover`, `robo-dog`) with living sprouts, a walking human keeper figure watering sprouts, tinkering beside charts, and chatting with bots, sculpted ground `BTC`/`ETH`/`SOL` coins, wind-drifting archival banknotes with close attached shadows, pixel-exact `1px` ink hover contours, `opacity: 0.30` spotlight dimming, domain category filters, and click-to-greet / click-paper-to-plant interactions.
+- **Subpages (`/projects`, `/blog`, `/experience`, `/about`, `/community`, `/resume`)**: Keep the translucent `Navbar`, `Footer`, and `SaigonAtmosphere` horizon backdrop via `SiteChromeShell`.
+
+Every public link in the catalog and scholarly profile must resolve cleanly (HTTP 200) to public repositories, Hugging Face artifacts, or published documentation. Do not link private/404 repositories.
 
 ---
 
@@ -49,20 +57,13 @@ blockchain researcher & engineer. Prefer depth over breadth; quality over quanti
 |---|---|
 | Framework | Next.js 14 (App Router) |
 | Language | TypeScript 5 (`strict: true`) |
-| Styling | Tailwind CSS 3 + CSS custom properties in `globals.css` |
-| Fonts | Geist Sans (`--font-geist-sans`) · Geist Mono (`--font-geist-mono`) |
-| MDX | `next-mdx-remote` (RSC mode) + `sugar-high` for syntax highlighting |
-| Linter / Formatter | Biome 2 (`biome.json`) — **not ESLint, not Prettier** |
-| Package manager | npm (use `npm` for all commands; `pnpm-lock.yaml` also exists but npm is canonical) |
+| Styling | Tailwind CSS 3 + CSS custom properties in `src/app/globals.css` |
+| Fonts | `Space Grotesk` (`--font-display`), `Newsreader` variable optical serif (`--font-serif`), `IBM Plex Mono` (`--font-mono`), `Geist Sans` (`--font-geist-sans`), `Geist Mono` (`--font-geist-mono`) |
+| MDX | `next-mdx-remote` (RSC mode) + `remark-gfm` + `sugar-high` |
+| Linter / Formatter | Biome 2 (`biome.json`) + `next lint` |
+| Package manager | npm |
 | Icons | `lucide-react` |
-| Deployment | Vercel (implied by `NEXT_PUBLIC_BASE_URL` env var) |
-
-### Runtime environment
-
-- Node.js server components can use `fs`, `path`, etc.
-- Client components (`"use client"`) **cannot** use Node.js built-ins — do not import
-  server-only modules from client component files.
-- `"use client"` is placed at the very top of the file, before any imports.
+| Deployment | Vercel (`NEXT_PUBLIC_BASE_URL`) |
 
 ---
 
@@ -70,447 +71,139 @@ blockchain researcher & engineer. Prefer depth over breadth; quality over quanti
 
 ```
 harryriddle/
-├── .agents/                  # Agent-specific scratch files (ignored by app)
 ├── content/
-│   ├── posts/                # Legacy/alternate post location (not served by app)
-│   └── tutorials/            # MDX tutorials served at /community/tutorials/[slug]
-├── public/                   # Static assets served at root
-│   ├── 0xharryriddle.jpg     # Owner avatar
-│   ├── *.svg / *.png / *.ico # Company logos & social icons
-│   ├── robots.txt            # (also generated by src/app/robots.ts)
-│   └── sitemap*.xml          # (also generated by src/app/sitemap.ts)
+│   └── tutorials/                 # MDX tutorials served at /community/tutorials/[slug]
+├── public/
+│   ├── art/                       # Saigon skyline copperplates (cream & ink) + 6 mixed-media system print plates (plate-*.webp)
+│   ├── blog/                      # Localized blog diagrams
+│   ├── brand/                     # ntc-monogram.svg
+│   ├── figures/                   # Clean SVG technical diagrams for SAGE, LatticeBridge, Tread-Quant, Santa 2026
+│   ├── screenshots/               # Cropped application screenshots (appimagectl-main.png)
+│   ├── sprites/                   # 256×256 crisp pixel bust portraits (portrait-builder.webp, portrait-scholar.webp)
+│   └── *.svg / *.png / *.ico      # Company & education logos
 ├── src/
-│   ├── app/                  # Next.js App Router — every folder = a route segment
-│   │   ├── about/            # /about
+│   ├── app/
+│   │   ├── about/page.tsx         # /about — bio, stack, timeline, links
+│   │   ├── academic/page.tsx      # /academic — AtelierStage ('academic' infinite study canvas)
 │   │   ├── blog/
-│   │   │   ├── [slug]/       # /blog/:slug  — individual post
-│   │   │   ├── posts/        # MDX source files for blog posts  ← CANONICAL location
-│   │   │   ├── page.tsx      # /blog  — post list with tag filtering
-│   │   │   └── utils.ts      # getBlogPosts(), re-exports formatDate
-│   │   ├── community/
-│   │   │   ├── tutorials/
-│   │   │   │   └── [slug]/   # /community/tutorials/:slug
-│   │   │   ├── page.tsx      # /community  — tutorial list + coming-soon sections
-│   │   │   └── utils.ts      # getTutorials(), TutorialMetadata type
-│   │   ├── companies/        # /companies — redirects to /experience
-│   │   ├── experience/       # /experience — work & education timeline
-│   │   ├── og/               # /og?title=... — dynamic Open Graph image (ImageResponse)
-│   │   ├── projects/         # /projects — GitHub repos grid
-│   │   ├── research/         # /research — publications, papers, research interests
-│   │   ├── resume/           # /resume — coming-soon PDF placeholder with stats
-│   │   ├── rss/              # /rss — RSS 2.0 feed of blog posts
-│   │   ├── fonts/            # Local font assets (Geist)
+│   │   │   ├── [slug]/page.tsx    # /blog/:slug — individual technical blog post
+│   │   │   ├── posts/*.mdx        # Canonical local MDX blog posts
+│   │   │   ├── page.tsx           # /blog — Blogs archive
+│   │   │   └── utils.ts           # getBlogPosts(), getAllBlogPosts(), formatDate()
+│   │   ├── community/             # /community & /community/tutorials/:slug
+│   │   ├── companies/page.tsx     # Redirects permanently to /experience
+│   │   ├── experience/page.tsx    # /experience — work & education timeline
+│   │   ├── garden/page.tsx        # /garden — Dedicated Living Paper Garden (Uint32Array meadow)
+│   │   ├── og/route.tsx           # /og?title=... — dynamic OG image (1200x630)
+│   │   ├── projects/
+│   │   │   ├── [slug]/page.tsx    # /projects/:slug — system dossier
+│   │   │   └── page.tsx           # /projects — 6 public builds
+│   │   ├── research/page.tsx      # Redirects permanently to /academic
+│   │   ├── resume/page.tsx        # /resume — CV summary & upcoming PDF slot
+│   │   ├── rss/route.ts           # /rss — RSS 2.0 feed
+│   │   ├── story/page.tsx         # /story — AtelierStage ('story' horizontal chronicle)
+│   │   ├── systems/page.tsx       # /systems — AtelierStage ('builder' systems constellation)
 │   │   ├── favicon.ico
-│   │   ├── globals.css       # Global styles, CSS custom properties, prose/code block styles
-│   │   ├── layout.tsx        # Root layout: Navbar + main + Footer
-│   │   ├── not-found.tsx     # 404 page
-│   │   ├── page.tsx          # / — hero + dual Research/Engineering toggle + recent posts
-│   │   ├── robots.ts         # Generates /robots.txt
-│   │   └── sitemap.ts        # Generates /sitemap.xml
-│   ├── components/           # Shared React components
-│   │   ├── blog-posts-filter.tsx  # "use client" — tag chips + filtered post list
-│   │   ├── dual-view.tsx          # "use client" — Research/Engineering toggle for homepage
-│   │   ├── footer.tsx             # Site footer with GitHub, X, Google Scholar, RSS links
-│   │   ├── mdx.tsx                # CustomMDX wrapper + all MDX component overrides
-│   │   ├── navbar.tsx             # "use client" — top navigation bar (Home, Research, Experience, Projects, Blog)
-│   │   ├── posts.tsx              # BlogPosts server component (homepage usage)
-│   │   ├── project-card.tsx       # ProjectCard + ProjectCardSkeleton
-│   │   ├── projects-grid.tsx      # "use client" — fetches GitHub repos + renders grid
-│   │   └── tutorial-list.tsx      # TutorialList + DifficultyBadge + StatusIndicator
-│   ├── data/                 # Static configuration / seed data
-│   │   ├── companies.ts      # Work experience + education timeline entries
-│   │   ├── education.ts       # Education entries for research page (same pattern as companies)
-│   │   ├── papers.ts          # Publications & research interests (ready-to-fill)
-│   │   ├── pinnedRepos.ts    # List of GitHub repo names to highlight in /projects
-│   │   └── techStacks.ts     # Tech stack categories shown on /about
+│   │   ├── globals.css            # Design tokens (morning/golden/night), garden/atelier & prose helpers
+│   │   ├── layout.tsx             # Fonts, pre-paint lighting initializer, CommandPalette, SiteChromeShell
+│   │   ├── not-found.tsx          # 404 page
+│   │   ├── page.tsx               # / — AtelierStage ('home' manifesto + Human × AI Companion)
+│   │   ├── robots.ts              # /robots.txt
+│   │   └── sitemap.ts             # /sitemap.xml
+│   ├── components/
+│   │   ├── atelier/               # Infinite spatial canvas UI (atelier-stage, infinite-canvas, canvas-edges, studio-dock, indepth-drawer, human-ai-loom, catalog)
+│   │   ├── garden/                # Dedicated /garden UI (garden-stage, garden-field, specimen-icons)
+│   │   ├── academic-shell.tsx     # Responsive 3-column Academic layout + collapsible Research Log
+│   │   ├── academic-sidebar.tsx   # Left researcher rail + brand icons + live GitHub stars (hidden when 0)
+│   │   ├── brand-icons.tsx        # Monochrome SVG brand marks (GitHub, Hugging Face, X, PyPI, Docs)
+│   │   ├── command-palette.tsx    # Instant ⌘K / '/' search palette with ntc-world-jump & ?focus= support
+│   │   ├── footer.tsx             # Translucent press colophon footer (subpages only)
+│   │   ├── mdx.tsx                # CustomMDX wrapper (remark-gfm, sugar-high, Callout, Table)
+│   │   ├── navbar.tsx             # Sticky chrome with Builder | Academic switch & Garden/Search/Theme (subpages only)
+│   │   ├── posts.tsx              # BlogPosts server list
+│   │   ├── publications-list.tsx  # Filterable manuscripts with #id anchors, BibTeX copy, & figure lightbox
+│   │   ├── saigon-atmosphere.tsx  # Subtle full-bleed Ho Chi Minh City copperplate skyline (subpages only)
+│   │   ├── site-chrome-shell.tsx  # Omits outer Navbar/Footer/SaigonAtmosphere on full-canvas routes
+│   │   ├── theme-provider.tsx     # Morning / Golden / Night lighting + backward-compat Light/Dark theme context
+│   │   └── tutorial-list.tsx      # Tutorial cards & difficulty/status indicators
+│   ├── garden/                    # Pure TypeScript procedural Uint32Array pixel-buffer botanical engine (types, palettes, garden-engine)
+│   ├── data/
+│   │   ├── companies.ts           # Work & training history
+│   │   ├── competitiveWork.ts     # Santa 2026, White Circle Halo, Viettel Task 2
+│   │   ├── education.ts           # UIT B.S. Software Engineering
+│   │   ├── openSourceWork.ts      # 4 public GitHub repos shown in Academic sidebar
+│   │   ├── papers.ts              # 3 public manuscripts/artifacts with abstracts & BibTeX
+│   │   ├── products.ts            # 6 curated public systems/OSS/research entries
+│   │   ├── researchLog.ts         # Timestamped milestones for Academic right rail
+│   │   └── techStacks.ts          # Technical stack groups for /about
 │   └── lib/
-│       └── utils.ts          # cn() (clsx + twMerge) + formatDate()
-├── biome.json                # Linting & formatting rules
-├── next.config.mjs           # Remote image hostnames whitelist
-├── tailwind.config.ts        # Tailwind theme extensions (fonts, animations)
-└── tsconfig.json             # TypeScript config (@/* → ./src/*)
+│       ├── blog-normalize.ts      # Normalizes Notion & imported Markdown
+│       ├── notion.ts              # Optional Notion CMS integration (blog posts + database adapters)
+│       └── utils.ts               # cn() and formatDate()
+├── biome.json
+├── next.config.mjs                # Permanent 308 redirects (/research, /companies) & remote image whitelist
+├── tailwind.config.ts
+└── tsconfig.json
 ```
 
 ---
 
-## 4. Design System
+## 4. Design System & Theme Behavior
 
-### Theme — Clean Professional
+### Color Tokens (`src/app/globals.css`)
 
-The site uses a minimal, content-first professional design inspired by academic
-and engineering portfolios. No macOS window chrome.
+- **Morning Daylight Default (`[data-theme="light"][data-lighting="morning"]`):**
+  - `--bg-canvas`: `#f7f5ef` (cotton rag paper)
+  - `--bg-surface`: `#fdfcf9` (vellum)
+  - `--bg-recess`: `#ebe6da` (recessed folio)
+  - `--ink-primary`: `#0b121e` (deep Prussian fountain-pen ink)
+  - `--accent-primary`: `#173d70` / `--accent-primary-text`: `#123462` (Prussian ultramarine)
+  - `--accent-secondary`: `#825b19` (antiqued ochre-gold)
+  - `--accent-cobalt`: `#134582`
+- **Golden Hour (`[data-theme="light"][data-lighting="golden"]`):**
+  - `--bg-canvas`: `#f7efe2` (apricot alabaster)
+  - `--bg-surface`: `#fcf8ef` (warm vellum)
+  - `--bg-recess`: `#ebdcca` (warm sand recess)
+  - `--ink-primary`: `#1c1814` (espresso ink)
+  - `--ink-secondary`: `#3b3228`
+  - `--accent-primary`: `#b8561e` / `--accent-primary-text`: `#964012` (burnt terracotta)
+- **Prussian Starlight (`[data-theme="dark"][data-lighting="night"]`):**
+  - `--bg-canvas`: `#0b1018` (deep Prussian night)
+  - `--bg-surface`: `#111926` (elevated marine slate)
+  - `--bg-recess`: `#070b11` (intaglio gallery chamber)
+  - `--ink-primary`: `#efece4` (museum rag ivory)
+  - `--accent-primary`: `#d4af6a` (burnished champagne gold)
+  - `--accent-secondary`: `#72a6db` (cool steel cerulean)
+  - `--accent-cobalt`: `#84b6e8` (calm academic prose links)
 
-- Clean white/light backgrounds with subtle blue accent (#2563eb light, #3b82f6 dark)
-- Rounded cards with light borders and subtle shadows for grouping content
-- Content sits in a single-column centered layout (`max-w-3xl`)
-- Consistent spacing and typography hierarchy
+### Lighting & Theme Switcher
 
-### CSS Custom Properties (defined in `globals.css` `:root`)
+- `ThemeProvider` + inline `<head>` script default to `lighting='morning'` / `theme='light'` when no preference is stored, setting `data-lighting`, `data-theme`, and `colorScheme` before first paint.
+- Persists both `ntc-lighting` (`'morning' | 'golden' | 'night'`) and `ntc-theme` (`'light' | 'dark'`). Legacy `ntc-theme='dark'` maps cleanly to `'night'`.
+- `cycleLighting()` cycles `morning → golden → night → morning` in `WorldHUD`; `toggleTheme()` toggles `morning ↔ night` in the subpage `Navbar`.
+- `SiteChromeShell` omits outer `Navbar`, `Footer`, and `SaigonAtmosphere` on `/`, `/academic`, and `/research`, leaving full viewport control to `WorldStage`.
 
-```css
---bg-primary       /* page background (#fafafa light / #0a0a0a dark) */
---bg-secondary     /* card background (#ffffff light / #111111 dark) */
---text-primary     /* primary text (#111827 / #f9fafb) */
---text-secondary   /* secondary/muted text */
---text-muted       /* subtle text for dates, counts */
---accent           /* #2563eb light / #3b82f6 dark — links, buttons, highlights */
---accent-light     /* tinted version for tag backgrounds */
---accent-hover     /* hover state for accent */
---border           /* card/list borders */
---card-bg          /* card background */
---card-shadow      /* card box-shadow */
-```
+### Dual-Career Bridge Crossing & World Navigation
 
-Use `var(--accent)` for interactive elements — never hardcode blue values.
-
-### Dark Mode
-
-Implemented via **CSS media query only**: `@media (prefers-color-scheme: dark)`.
-There is **no manual toggle** — do not add one unless explicitly requested.
-Tailwind dark mode is set to `"media"` in `tailwind.config.ts`.
-
-### Typography
-
-- Body: `font-sans` (Geist Sans)
-- Code / paths / IDs: `font-mono` (Geist Mono)
-- All headings use `tracking-tight`
-- Prose articles use the `.prose` CSS class (custom, not `@tailwindcss/typography`)
-
-### Animations
-
-- Page entrance: `animate-fade-in` (0.5s ease-out fade + 8px Y slide)
-- Applied on the `<main>` wrapper in `layout.tsx`
-- Dual View toggle: CSS `opacity` + `translateY` transition (0.4s ease-out)
+Visitors switch between **Builder's Cloud Garden** (`/`) and **Scholar's Study** (`/academic`) via:
+1. Walking or clicking across the Arched Cobblestone Sky-Bridge (crossing `BRIDGE_MID_X = 20.5` swaps Mini-Cong's persona `builder ↔ academic`, plays chime + sparkles, and updates the URL via `history.replaceState`).
+2. The `WorldHUD` pill switch (`Builder Garden | Scholar's Study`) or canvas bridge shortcut button.
+3. The `⌘K` / `/` Command Palette — dispatches `window.dispatchEvent(new CustomEvent('ntc-world-jump', { detail: { entityId } }))` on world routes, or routes to `/?focus=<entityId>` / `/academic?focus=<entityId>` from subpages.
+4. `WorldStage` supports three view modes: `split` (canvas + side editorial panel), `play` (full-bleed sky canvas + floating dialogue card), and `classic` (calm full-page reader).
 
 ---
 
-## 5. Core Components Reference
+## 5. Content Rules
 
-### `<DualViewSection>` (`src/components/dual-view.tsx`) — client component
-
-The homepage hero toggle that switches between Research and Engineering views with
-a smooth CSS transition. Contains two sub-components:
-
-- **ResearchContent**: shows research interests, academic background, link to /research
-- **EngineeringContent**: shows current role, tech stack, links to /experience and /projects
-
-The toggle uses two pill buttons. Content within the active view fades/slides in.
-Both views share a `min-h-[320px]` container for layout stability.
-
-### `<CustomMDX>` (`src/components/mdx.tsx`)
-
-Wraps `MDXRemote` from `next-mdx-remote/rsc`. Registered component overrides:
-
-| MDX element | Custom component | Notes |
-|---|---|---|
-| `h1`–`h6` | `createHeading(n)` | Adds anchor link `#slug` on hover |
-| `a` | `CustomLink` | Internal `/` links → Next `<Link>`, external → `target="_blank"` |
-| `code` | `Code` | `sugar-high` syntax highlighting via `dangerouslySetInnerHTML` |
-| `pre` | `Pre` | Code block with macOS-style chrome header + inner scroll div |
-| `Image` | `RoundedImage` | Next.js `<Image>` with `rounded-lg` |
-| `Table` | `Table` | Structured data table |
-| `Callout` | `Callout` | `type="info|warning|danger|success"` — coloured alert box |
-
-The `<Pre>` component renders a traffic-lights header as real DOM nodes and wraps
-code in a horizontal-scroll div. Never revert this to CSS `::before` — it breaks
-scroll.
-
-### `BlogPosts` vs `BlogPostsFilter`
-
-- `BlogPosts` (`posts.tsx`) — **server component**, calls `getBlogPosts()` directly,
-  used on the homepage (`/`) with a `limit` prop. Date on the right side.
-- `BlogPostsFilter` (`blog-posts-filter.tsx`) — **client component**, receives
-  `posts` as props from the server page, manages selected-tag state, used on `/blog`.
-  Features tag filter chips and per-row summary/tags.
-
-### `ProjectsGrid` (`projects-grid.tsx`) — client component
-
-Fetches GitHub REST API at runtime:
-```
-GET https://api.github.com/users/0xharryriddle/repos?sort=updated&per_page=30&type=owner
-```
-Filters out forks. Reads `stargazers_count`, `forks_count` from the response.
-Pinned repos (from `src/data/pinnedRepos.ts`) are sorted to the top with an
-amber "Pinned" badge. The GitHub username is hardcoded as `GITHUB_USERNAME`.
+- **Strict Public-Only Catalog:** Every URL in `products.ts`, `papers.ts`, `openSourceWork.ts`, `competitiveWork.ts`, `researchLog.ts`, and `academic/page.tsx` must point to live, public HTTP-200 targets.
+- **No Duplication on `/`:** Every system appears once across the Builder terrace — Cottage (`house-builder`), cloud pots (`VietQuant`, `Tread-Quant`, `LatticeBridge`), `hermes-pmxt` owl perch, `appimagectl` workbench, plus `SAGE` & Wall of Honors trophies on the Scholar's Study terrace.
+- **Motion Discipline:** Compositor-only transitions (`transform`, `opacity`, `clip-path`), single easing tokens (`--ease-out`, `--ease-in-out`), instant `0ms` command palette, `@media (hover: hover) and (pointer: fine)` hover guards, and `@media (prefers-reduced-motion: reduce)` fallbacks.
 
 ---
 
-## 6. Content: Blog Posts
+## 6. Known Patterns & Gotchas
 
-### File location
-```
-src/app/blog/posts/*.mdx       ← ONLY this directory is read by getBlogPosts()
-```
-Do **not** use `content/posts/` — that directory is not served by the app router.
-
-### Frontmatter schema
-```yaml
----
-title: 'Human-readable post title'
-publishedAt: 'YYYY-MM-DD'          # ISO date, quoted string
-summary: 'One-line teaser shown in post lists and og:description'
-tags: Tag1, Tag2, Tag3             # Comma-separated; parsed into string[]
-image: /path/to/cover.png          # Optional; used for og:image
----
-```
-
-### Conventions
-- Slug = filename without `.mdx` extension.
-- Sort order on `/blog` = descending by `publishedAt`.
-- Tags are case-sensitive; keep them consistent across posts.
-  Current tags in use: `Blockchain`, `Web3`, `Polkadot`, `Light Client`,
-  `Smoldot`, `Substrate`, `Substrate Connect`.
-- Use `<Callout type="info|warning|danger|success">` for highlighted notes.
-- Code blocks automatically get the macOS chrome wrapper — no extra markup needed.
-- External images must be whitelisted in `next.config.mjs` under `remotePatterns`.
-
----
-
-## 7. Content: Tutorials
-
-### File location
-```
-content/tutorials/*.mdx            ← Read by getTutorials() in community/utils.ts
-```
-
-### Frontmatter schema
-```yaml
----
-title: 'Tutorial title'
-publishedAt: 'YYYY-MM-DD'
-summary: 'Short description'
-difficulty: beginner               # beginner | intermediate | advanced
-duration: '30 min'                 # Freeform string shown as-is
-tags: [Tag1, Tag2]                 # Array syntax (square brackets)
-status: published                  # published | in-progress | coming-soon
-image: /path/to/cover.png          # Optional
----
-```
-
-### Status behaviour
-- `published` — clickable card, renders at `/community/tutorials/[slug]`
-- `in-progress` — amber dot, card is non-clickable
-- `coming-soon` — grey dot, card is non-clickable, route returns 404
-
----
-
-## 8. Data Files
-
-### `src/data/companies.ts`
-Timeline entries shown on `/about` and `/experience`.
-
-```typescript
-interface Company {
-  id: number;
-  name: string;
-  role: string;
-  startDate: string;    // 'YYYY-MM-DD'
-  endDate: string | null;  // null = current position
-  description: string;
-  url: string;
-  logo?: string;
-}
-```
-
-### `src/data/education.ts`
-Education entries for the `/research` page and homepage Research view. Uses the same
-pattern as `companies.ts` for easy scaling.
-
-```typescript
-interface Education {
-  id: number;
-  degree: string;
-  institution: string;
-  startDate: string;    // 'YYYY-MM-DD'
-  endDate: string | null;
-  description: string;
-  url: string;
-  logo?: string;
-}
-```
-
-### `src/data/papers.ts`
-Publications and research interests for the `/research` page.
-
-```typescript
-interface Paper {
-  title: string;
-  authors: string[];
-  venue: string;
-  year: number;
-  url?: string;       // paper PDF link
-  codeUrl?: string;   // code repository
-  projectUrl?: string; // project/demo page
-  preprintUrl?: string;
-  tags: string[];
-  description?: string;
-  award?: string;
-}
-```
-
-### `src/data/techStacks.ts`
-Categories + item lists rendered on `/about`.
-Each entry: `{ category: string; items: string[] }`.
-
-### `src/data/pinnedRepos.ts`
-```typescript
-export const pinnedRepos: string[] = [
-  // Exact repo name as it appears on GitHub, e.g.:
-  // "Voting-Escrow-Light-Client",
-];
-```
-
----
-
-## 9. Routing Map
-
-| URL | File | Server/Client | Notes |
-|---|---|---|---|
-| `/` | `app/page.tsx` | Server | Hero + dual Research/Engineering toggle + recent posts |
-| `/about` | `app/about/page.tsx` | Server | Bio, tech stack, timeline, social links |
-| `/research` | `app/research/page.tsx` | Server | Research interests, publications, education |
-| `/experience` | `app/experience/page.tsx` | Server | Work & education timeline |
-| `/blog` | `app/blog/page.tsx` | Server | Tag-filtered blog post list |
-| `/blog/[slug]` | `app/blog/[slug]/page.tsx` | Server | Individual blog post |
-| `/projects` | `app/projects/page.tsx` | Server | GitHub repos grid (client fetch) |
-| `/community` | `app/community/page.tsx` | Server | Tutorials + coming-soon sections |
-| `/community/tutorials/[slug]` | `app/community/tutorials/[slug]/page.tsx` | Server | Individual tutorial |
-| `/resume` | `app/resume/page.tsx` | Server | Coming-soon with stats cards |
-| `/companies` | `app/companies/page.tsx` | Server | Redirects to `/experience` |
-| `/og` | `app/og/route.tsx` | Edge | Dynamic OG image |
-| `/rss` | `app/rss/route.ts` | Server | RSS 2.0 feed |
-| `/robots.txt` | `app/robots.ts` | Server | Robots config |
-| `/sitemap.xml` | `app/sitemap.ts` | Server | Sitemap |
-
----
-
-## 10. Navbar Structure
-
-```
-[Nguyen Thai Cong]   Home · Research · Experience · Projects · Blog
-```
-
-5 nav items. The active page gets a solid accent background. The site title is
-the owner's full name, not "0xharryriddle".
-
----
-
-## 11. Design Conventions
-
-- **No macOS window chrome anywhere** — no traffic light dots, no title bars, no MacWindow component. The macOS-style code block header (in `<Pre>`) is the only exception and applies ONLY inside MDX blog/tutorial content.
-- **Card-based grouping**: Use rounded-xl cards with `border border-[var(--border)] bg-[var(--card-bg)] shadow-sm` for section grouping.
-- **Typography hierarchy**: Section titles are `font-semibold text-2xl tracking-tight`. Subsection dividers are `text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]`.
-- **Tag chips**: Use `rounded-full` pills with accent background: `bg-[var(--accent-light)] text-[var(--accent)] border border-[var(--accent)]/20`.
-- **Links**: Use `text-[var(--accent)]` with `underline underline-offset-2`.
-- **Dates**: Always `text-xs font-mono text-[var(--text-muted)]`.
-- **Horizontal rules**: `border-[var(--border)]` borders for section dividers.
-
----
-
-## 12. The Dual Identity Concept
-
-The site presents two sides of the owner's professional identity:
-
-1. **Research / Academic** — Papers, research interests, university education, labs
-2. **Engineering / Application** — Companies, projects, tech stack, industry work
-
-These are presented together on the homepage via the `<DualViewSection>` toggle component
-with a smooth CSS transition. Each side also has its own dedicated page:
-- `/research` for academic content
-- `/experience` and `/projects` for engineering content
-
-When adding new content, consider which side it belongs to and place it accordingly.
-
----
-
-## 13. Social Links
-
-Only three platforms are shown in the UI: **GitHub**, **X (Twitter)**, and **Google Scholar**.
-- GitHub: `https://github.com/0xharryriddle`
-- X: `https://x.com/0xHarryNguyenVN`
-- Google Scholar: `https://scholar.google.com/citations?user=YOUR_SCHOLAR_ID` (update with real ID)
-
-Do not add other platforms (LinkedIn, Telegram, Discord, etc.) without explicit
-instruction from the owner.
-
----
-
-## 14. Pinned Repositories
-
-Edit `src/data/pinnedRepos.ts` and add exact GitHub repo names (case-sensitive) to
-the `pinnedRepos` array. These appear first in the `/projects` grid with an amber
-"Pinned" badge.
-
----
-
-## 15. Coming Soon Sections
-
-Several sections are intentionally placeholder. Do **not** fill them with fake data:
-- `/resume` — PDF download (stats cards ok, but no fake PDF)
-- `/community` → Speaking Engagements section
-- `/community` → Mentorship section
-
-When the owner is ready to fill them, they will provide real data. Until then, keep
-the existing `ComingSoonSection` component and "Coming Soon" badge intact.
-
----
-
-## 16. Publications Data
-
-The `/research` page reads from `src/data/papers.ts`. This file starts with an
-empty `papers[]` array and a sample `Paper` interface. When the owner provides real
-publications, add them to the array. The page groups papers by year and renders
-links to paper PDF, code, and project page where available.
-
----
-
-## 17. Known Patterns & Gotchas
-
-| Pattern | Why |
-|---|---|
-| `formatDate` in `@/lib/utils`, not `@/app/blog/utils` | `blog/utils.ts` uses `fs`; client components can't import it. `blog/utils.ts` re-exports `formatDate` for server-side convenience. |
-| `<Pre>` component in `mdx.tsx`, not CSS `::before` | CSS `::before` + `overflow: hidden` on `<pre>` breaks horizontal scroll. The React component renders traffic lights as DOM nodes and uses an inner scroll div. |
-| `darkMode: "media"` in tailwind.config | No manual toggle exists. `dark:` classes activate via OS preference only. |
-| Company dates stored as `'YYYY-MM-DD'` | Formatted at render time. Never store pre-formatted strings. |
-| Blog posts only in `src/app/blog/posts/` | `content/posts/` exists but is **not** read by the app. Historical artefact. |
-| Tags frontmatter: comma-separated in blog, bracket array in tutorials | `blog/utils.ts` handles both; `community/utils.ts` expects bracket syntax. Recommend using comma-separated for blog posts. |
-| GitHub API is unauthenticated | Rate-limited to 60 req/hr per IP. If you add server-side fetching, you can add a `GITHUB_TOKEN` (server-only). |
-| `next.config.mjs` remote image whitelist | Any external image domain used in MDX content must be added to `remotePatterns` or Next.js will throw a build error. |
-| OG images | Dynamic at `/og?title=...`. Blog/tutorial pages generate their `og:image` URL automatically in `generateMetadata`. |
-
----
-
-## 18. File Naming Conventions
-
-| Thing | Convention | Example |
-|---|---|---|
-| Page files | `page.tsx` | `src/app/about/page.tsx` |
-| Route handlers | `route.ts` / `route.tsx` | `src/app/rss/route.ts` |
-| Client components | `kebab-case.tsx` | `blog-posts-filter.tsx` |
-| Server components | `kebab-case.tsx` | `tutorial-list.tsx` |
-| Data files | `camelCase.ts` | `techStacks.ts`, `pinnedRepos.ts`, `papers.ts` |
-| MDX blog posts | `kebab-case.mdx` | `integrate-light-client-polkadot.mdx` |
-| MDX tutorials | `kebab-case.mdx` | `building-custom-substrate-pallet.mdx` |
-| Static assets | `PascalCase.svg` or descriptive | `SenseERP.svg`, `Logo_UIT_updated.svg` |
-
----
-
-## 19. Metadata & SEO
-
-All pages export a `metadata` object:
-```typescript
-export const metadata = {
-  title: "Page Title",   // Becomes "Page Title | 0xharryriddle" via template
-  description: "...",
-};
-```
-
-The root `layout.tsx` sets the title template: `"%s | 0xharryriddle"`.
-Dynamic routes use `generateMetadata()` for per-page OG images and structured data.
-
-The blog post page injects `application/ld+json` (BlogPosting schema).
-The RSS feed is at `/rss` and linked in the footer.
-
----
-
-*Last updated: Redesigned from macOS windows theme to clean professional dual-identity layout. Replaced MacWindow components with card-based design. Added Research page, papers data structure, DualViewSection homepage toggle, Experience route. Removed mac-window.tsx and companies-filter.tsx. Updated nav to 5 items (Home, Research, Experience, Projects, Blog).*
+- `formatDate` lives in `@/lib/utils` for client-safe imports and is re-exported by `@/app/blog/utils`.
+- All `<main>` pages manage their own horizontal container (`mx-auto max-w-[1200px] px-6 lg:px-10` or `max-w-3xl px-6 lg:px-10`) because `<main>` in `layout.tsx` allows full-bleed bands on `/`.
+- Canonical blog MDX source lives strictly in `src/app/blog/posts/*.mdx`, compiled by `CustomMDX` with `remark-gfm` and `sugar-high`.
+- Redirects `/research -> /academic` and `/companies -> /experience` are configured with `permanent: true` in `next.config.mjs`.

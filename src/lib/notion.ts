@@ -37,7 +37,7 @@ interface NotionPageProperties {
   Method?: { rich_text: NotionRichText[] }
   Evidence?: { rich_text: NotionRichText[] }
   Limitation?: { rich_text: NotionRichText[] }
-  ['Next Step']?: { rich_text: NotionRichText[] }
+  'Next Step'?: { rich_text: NotionRichText[] }
   Tags?: { multi_select: NotionMultiSelectOption[] }
   Description?: { rich_text: NotionRichText[] }
   Stack?: { rich_text: NotionRichText[] }
@@ -73,19 +73,16 @@ function getPlainText(richText: NotionRichText[] | undefined): string {
 async function queryDataSource(dataSourceId: string): Promise<NotionPage[]> {
   if (!NOTION_API_KEY) return []
 
-  const response = await fetch(
-    `https://api.notion.com/v1/data_sources/${dataSourceId}/query`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${NOTION_API_KEY}`,
-        'Notion-Version': NOTION_VERSION,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ page_size: 100 }),
-      next: { revalidate: 3600 }, // Cache for 1 hour
+  const response = await fetch(`https://api.notion.com/v1/data_sources/${dataSourceId}/query`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${NOTION_API_KEY}`,
+      'Notion-Version': NOTION_VERSION,
+      'Content-Type': 'application/json',
     },
-  )
+    body: JSON.stringify({ page_size: 100 }),
+    next: { revalidate: 3600 }, // Cache for 1 hour
+  })
 
   if (!response.ok) {
     const body = await response.text().catch(() => '(no body)')

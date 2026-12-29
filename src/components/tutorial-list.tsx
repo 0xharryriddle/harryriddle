@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { TutorialDifficulty, TutorialMetadata } from '@/app/community/utils'
 
 interface TutorialListProps {
@@ -7,33 +8,47 @@ interface TutorialListProps {
   }>
 }
 
-const difficultyColor: Record<TutorialDifficulty, string> = {
-  beginner: 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20',
-  intermediate: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-  advanced: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
+const difficultyStyle: Record<TutorialDifficulty, string> = {
+  beginner: 'border-[var(--signal-pass)]/30 bg-[var(--signal-pass)]/10 text-[var(--signal-pass)]',
+  intermediate:
+    'border-[var(--accent-cobalt)]/30 bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)]',
+  advanced:
+    'border-[var(--accent-secondary)]/35 bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]',
+}
+
+const difficultyLabel: Record<TutorialDifficulty, string> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
 }
 
 function DifficultyBadge({ difficulty }: { difficulty: TutorialDifficulty }) {
   return (
     <span
-      className={`px-2 py-0.5 text-[10px] font-medium rounded-full border ${difficultyColor[difficulty]}`}
+      className={`rounded-[3px] border px-2 py-0.5 font-mono text-xs ${difficultyStyle[difficulty]}`}
     >
-      {difficulty}
+      {difficultyLabel[difficulty]}
     </span>
   )
 }
 
 function StatusIndicator({ status }: { status: string }) {
   const colors: Record<string, string> = {
-    published: 'bg-green-500',
-    'in-progress': 'bg-amber-500',
-    'coming-soon': 'bg-neutral-400',
+    published: 'bg-[var(--signal-pass)]',
+    'in-progress': 'bg-[var(--accent-secondary)]',
+    'coming-soon': 'bg-[var(--ink-muted)]',
+  }
+
+  const labels: Record<string, string> = {
+    published: 'Published',
+    'in-progress': 'In progress',
+    'coming-soon': 'Planned',
   }
 
   return (
-    <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-      <span className={`w-1.5 h-1.5 rounded-full ${colors[status] || 'bg-neutral-400'}`} />
-      {status}
+    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)]">
+      <span className={`h-1.5 w-1.5 rounded-full ${colors[status] ?? 'bg-[var(--ink-muted)]'}`} />
+      {labels[status] ?? status}
     </span>
   )
 }
@@ -49,22 +64,21 @@ export function TutorialList({ tutorials }: TutorialListProps) {
     items.map((tutorial) => {
       const card = (
         <div
-          className={`
-            p-5 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] shadow-sm
-            ${clickable ? 'hover:shadow-md transition-shadow cursor-pointer' : ''}
-          `}
+          className={`rounded-[3px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-5 transition-colors ${
+            clickable ? 'hover:border-[var(--hairline-strong)]' : ''
+          }`}
         >
-          <div className="flex items-start justify-between gap-3 mb-2">
-            <h3 className="font-medium text-[var(--text-primary)] text-sm">
+          <div className="mb-2 flex items-start justify-between gap-3">
+            <h3 className="text-sm font-medium text-[var(--ink-primary)]">
               {tutorial.metadata.title}
             </h3>
             <DifficultyBadge difficulty={tutorial.metadata.difficulty} />
           </div>
-          <p className="text-xs text-[var(--text-secondary)] mb-3 line-clamp-2">
+          <p className="mb-4 line-clamp-2 text-xs leading-5 text-[var(--ink-secondary)]">
             {tutorial.metadata.summary}
           </p>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+          <div className="flex items-center justify-between gap-3 border-t border-[var(--hairline)] pt-3">
+            <div className="flex items-center gap-3 font-mono text-xs text-[var(--ink-muted)] tabular-nums">
               {tutorial.metadata.duration && <span>{tutorial.metadata.duration}</span>}
               <span>{tutorial.metadata.publishedAt}</span>
             </div>
@@ -75,9 +89,13 @@ export function TutorialList({ tutorials }: TutorialListProps) {
 
       if (clickable) {
         return (
-          <a key={tutorial.slug} href={`/community/tutorials/${tutorial.slug}`} className="block">
+          <Link
+            key={tutorial.slug}
+            href={`/community/tutorials/${tutorial.slug}`}
+            className="block"
+          >
             {card}
-          </a>
+          </Link>
         )
       }
 
@@ -85,37 +103,31 @@ export function TutorialList({ tutorials }: TutorialListProps) {
     })
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {published.length > 0 && (
         <div>
-          <h4 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-3">
-            Published
-          </h4>
-          <div className="grid gap-3 sm:grid-cols-2">{renderCards(published, true)}</div>
+          <h3 className="mb-3 font-mono text-xs text-[var(--ink-muted)]">Published</h3>
+          <div className="grid gap-4 sm:grid-cols-2">{renderCards(published, true)}</div>
         </div>
       )}
 
       {inProgress.length > 0 && (
         <div>
-          <h4 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-3">
-            In Progress
-          </h4>
-          <div className="grid gap-3 sm:grid-cols-2">{renderCards(inProgress, false)}</div>
+          <h3 className="mb-3 font-mono text-xs text-[var(--ink-muted)]">In progress</h3>
+          <div className="grid gap-4 sm:grid-cols-2">{renderCards(inProgress, false)}</div>
         </div>
       )}
 
       {comingSoon.length > 0 && (
         <div>
-          <h4 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-3">
-            Coming Soon
-          </h4>
-          <div className="grid gap-3 sm:grid-cols-2">{renderCards(comingSoon, false)}</div>
+          <h3 className="mb-3 font-mono text-xs text-[var(--ink-muted)]">Planned</h3>
+          <div className="grid gap-4 sm:grid-cols-2">{renderCards(comingSoon, false)}</div>
         </div>
       )}
 
       {tutorials.length === 0 && (
-        <p className="text-sm text-[var(--text-muted)] py-6 text-center">
-          No tutorials yet. Coming soon!
+        <p className="py-6 text-center text-sm text-[var(--ink-muted)]">
+          No tutorials published yet
         </p>
       )}
     </div>

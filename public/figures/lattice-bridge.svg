@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 152" width="240" height="152" role="img" aria-labelledby="lattice-title">
+  <title id="lattice-title">LatticeBridge two-layer post-quantum proof flow</title>
+  <rect width="240" height="152" fill="#FCFBF7"/>
+
+  <defs>
+    <marker id="arr-cob2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#0847C4"/>
+    </marker>
+    <marker id="arr-verm2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#D44E26"/>
+    </marker>
+  </defs>
+
+  <!-- Header -->
+  <text x="12" y="16" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8" font-weight="600" fill="#151412">LatticeBridge · Two-Layer PQ Proof</text>
+  <line x1="12" y1="22" x2="228" y2="22" stroke="#151412" stroke-opacity="0.14" stroke-width="0.8"/>
+
+  <!-- Stage 1: EVM State -->
+  <rect x="9" y="38" width="43" height="44" rx="3" fill="#F6F3EC" stroke="#151412" stroke-width="1.1"/>
+  <text x="30.5" y="53" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.8" font-weight="600" fill="#151412">EVM</text>
+  <text x="30.5" y="62" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.8" font-weight="600" fill="#151412">State</text>
+  <text x="30.5" y="73" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.1" fill="#4D4A44">MPT · Keccak</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="52" y1="60" x2="62" y2="60" stroke="#0847C4" stroke-width="1.2" marker-end="url(#arr-cob2)"/>
+
+  <!-- Stage 2: L1 GKR Mersenne-61 -->
+  <rect x="64" y="36" width="49" height="48" rx="3" fill="#EEF3FB" stroke="#0847C4" stroke-width="1.2"/>
+  <text x="88.5" y="49" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="6.3" font-weight="600" fill="#0847C4">L1: GKR</text>
+  <text x="88.5" y="60" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.4" font-weight="600" fill="#151412">Mersenne-61</text>
+  <text x="88.5" y="70" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.2" fill="#4D4A44">p = 2⁶¹ − 1</text>
+  <text x="88.5" y="79" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.1" fill="#0847C4">LB-TGK-2</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="113" y1="60" x2="123" y2="60" stroke="#0847C4" stroke-width="1.2" marker-end="url(#arr-cob2)"/>
+
+  <!-- Stage 3: L2 Lattice Folding -->
+  <rect x="125" y="36" width="49" height="48" rx="3" fill="#EEF3FB" stroke="#0847C4" stroke-width="1.2"/>
+  <text x="149.5" y="49" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="6.3" font-weight="600" fill="#0847C4">L2: Fold</text>
+  <text x="149.5" y="60" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.4" font-weight="600" fill="#151412">Lattice</text>
+  <text x="149.5" y="70" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.2" fill="#4D4A44">Ajtai M-SIS</text>
+  <text x="149.5" y="79" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.1" fill="#0847C4">LB-FLD-2</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="174" y1="60" x2="184" y2="60" stroke="#D44E26" stroke-width="1.2" marker-end="url(#arr-verm2)"/>
+
+  <!-- Stage 4: Light-Client Verifier -->
+  <rect x="186" y="38" width="45" height="44" rx="3" fill="#151412" stroke="#151412" stroke-width="1.1"/>
+  <text x="208.5" y="53" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.2" font-weight="600" fill="#FCFBF7">Light-Client</text>
+  <text x="208.5" y="62" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.2" font-weight="600" fill="#FCFBF7">Verifier</text>
+  <text x="208.5" y="73" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.0" fill="#CFCAC0">ML-DSA-65</text>
+
+  <!-- Critical Admission & Norm Verification Gate (widened for generous text padding) -->
+  <rect x="56" y="98" width="122" height="24" rx="3" fill="#FBF0EC" stroke="#D44E26" stroke-width="1.3"/>
+  <text x="117" y="108.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.4" font-weight="700" fill="#D44E26">Fail-Closed Norm &amp; Replay Gate</text>
+  <text x="117" y="117.5" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.1" fill="#151412">3/5 ML-DSA · nonce · reject 400/409</text>
+
+  <!-- Gate link lines -->
+  <line x1="88.5" y1="84" x2="88.5" y2="98" stroke="#D44E26" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <line x1="149.5" y1="84" x2="149.5" y2="98" stroke="#D44E26" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <path d="M 178 110 H 208.5 V 85" fill="none" stroke="#D44E26" stroke-width="1.1" marker-end="url(#arr-verm2)"/>
+
+  <!-- Footer Spec -->
+  <text x="12" y="141" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="5.6" fill="#706B62">SHAKE256 transcript · R_q = Z_q[X]/(X^d+1) · bounded B=64</text>
+</svg>

@@ -3,23 +3,36 @@ export interface TechStackCategory {
   items: string[]
 }
 
-export const techStack = [
+export const techStack: TechStackCategory[] = [
   {
     category: 'Languages',
-    items: ['Javascript', 'TypeScript', 'Rust*', 'Solidity', 'Python', 'C#'],
+    items: ['Rust', 'Python', 'TypeScript', 'Go', 'Solidity', 'C#'],
   },
-  { category: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS'] },
   {
-    category: 'Backend',
-    items: ['Node.js', 'Express.Js', 'Fastify', 'Nest.Js', 'FastAPI', 'ASP.NET Core', 'Axum'],
+    category: 'AI & Post-Training',
+    items: ['GRPO / SFT', 'Qwen3 & gpt-oss', 'MCP & Hermes Plugins', 'Executable Oracles', 'Modal'],
   },
-  { category: 'Blockchain', items: ['Ethereum', 'Polkadot & Substrate'] },
   {
-    category: 'DevOps',
-    items: ['GitHub Actions', 'Docker', 'Vercel', 'Cloudflare'],
+    category: 'Quant & Data',
+    items: [
+      'Point-in-Time Backtesting',
+      'Hyperliquid',
+      'PMXT',
+      'DuckDB',
+      'Polars',
+      'Exact Decimal',
+    ],
   },
-  { category: 'Mobile', items: ['React Native', 'Flutter'] },
-  { category: 'Cloud', items: ['AWS', 'Vercel', 'Cloudflare'] },
-  { category: 'Databases', items: ['PostgreSQL', 'MongoDB', 'Redis'] },
-  { category: 'Tools', items: ['Git', 'Docker', 'Linux', 'VS Code'] },
+  {
+    category: 'Formal & Cryptography',
+    items: ['TLA+', 'GKR & FRI', 'Lattice Folding', 'RISC Zero & SP1', 'Foundry', 'Smoldot'],
+  },
+  {
+    category: 'Systems & Backend',
+    items: ['Axum', 'FastAPI', 'ASP.NET Core', 'PostgreSQL (RLS)', 'SQLite', 'Redis'],
+  },
+  {
+    category: 'Frontend & Desktop',
+    items: ['Next.js', 'React', 'Svelte', 'Electron', 'GTK4 / libadwaita', 'Tailwind CSS'],
+  },
 ]
