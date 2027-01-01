@@ -7,9 +7,13 @@ const navLinks = [
   { label: 'Academic', href: '/academic' },
   { label: 'Knowledge', href: '/knowledge' },
   { label: 'Garden', href: '/garden' },
+  { label: 'Systems', href: '/projects' },
+  { label: 'Writing', href: '/blog' },
+  { label: 'Story', href: '/story' },
+  { label: 'Community', href: '/community' },
   { label: 'Experience', href: '/experience' },
-  { label: 'Blogs', href: '/blog' },
   { label: 'About', href: '/about' },
+  { label: 'CV', href: '/resume' },
   { label: 'RSS', href: '/rss' },
 ]
 
@@ -26,25 +30,25 @@ export default function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-3 text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-primary-text)]"
+            className="inline-flex min-h-11 items-center gap-3 text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-primary-text)]"
           >
             <span className="rounded-[4px] border border-[var(--hairline-strong)] px-2 py-0.5 font-mono text-xs font-medium tracking-tight">
               N·T·C
             </span>
-            <span className="font-display text-sm font-medium tracking-[-0.01em]">
+            <span className="font-editorial text-lg font-medium tracking-[-0.01em]">
               Nguyen Thai Cong
             </span>
           </Link>
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2"
+            className="grid w-full grid-cols-2 gap-x-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5"
           >
             {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-xs text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]"
+                className="inline-flex min-h-11 min-w-11 items-center text-sm text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]"
               >
                 {item.label}
               </Link>
@@ -58,7 +62,7 @@ export default function Footer() {
           </p>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4">
               {externalLinks.map((item) => {
                 const Icon = item.icon
                 return (
@@ -67,7 +71,7 @@ export default function Footer() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]"
+                    className="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-xs text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]"
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span>{item.label}</span>

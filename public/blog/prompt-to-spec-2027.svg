@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" role="img" aria-label="Comparison between 2023 ad-hoc prompting and 2027 specification loops">
+  <defs>
+    <marker id="arr-ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#475569" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-navy" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#173d70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#1e7e4e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-ochre" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#8a6422" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="880" height="340" fill="#FCFBF8" />
+
+  <!-- Top Lane: 2023 Ad-hoc Prompting -->
+  <text x="36" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#8a6422">2023 · AD-HOC PROMPTING</text>
+  <line x1="36" y1="42" x2="844" y2="42" stroke="#ebe6da" stroke-width="1" />
+
+  <rect x="36" y="60" width="166" height="58" rx="7" fill="#FDFCF9" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="119" y="85" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0b121e">Prose Wish</text>
+  <text x="119" y="103" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#64748b">"think step by step"</text>
+
+  <rect x="242" y="60" width="174" height="58" rx="7" fill="#FDFCF9" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="329" y="85" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0b121e">Unbounded Context</text>
+  <text x="329" y="103" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#64748b">raw dump · tool sprawl</text>
+
+  <rect x="456" y="60" width="162" height="58" rx="7" fill="#FDFCF9" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="537" y="85" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0b121e">LLM Output</text>
+  <text x="537" y="103" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#64748b">single-shot prose</text>
+
+  <rect x="658" y="60" width="186" height="58" rx="7" fill="#f7efe2" stroke="#8a6422" stroke-width="1.2" stroke-dasharray="4 3" />
+  <text x="751" y="85" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#5c3f0e">Manual Eyeball Check</text>
+  <text x="751" y="103" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#8a6422">silent drift · high variance</text>
+
+  <line x1="202" y1="89" x2="240" y2="89" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-ink)" />
+  <line x1="416" y1="89" x2="454" y2="89" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-ink)" />
+  <line x1="618" y1="89" x2="656" y2="89" stroke="#8a6422" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-ochre)" />
+
+  <!-- Divider -->
+  <line x1="36" y1="145" x2="844" y2="145" stroke="#d8d1c2" stroke-width="1" stroke-dasharray="3 4" />
+
+  <!-- Bottom Lane: 2027 Specification Loop -->
+  <text x="36" y="172" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#173d70">2027 · SPECIFICATION, CONTEXT &amp; ORACLE LOOP</text>
+
+  <!-- Two stacked input boxes -->
+  <rect x="36" y="190" width="194" height="44" rx="7" fill="#eef3fa" stroke="#173d70" stroke-width="1.3" />
+  <text x="133" y="209" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0b121e">Executable Spec &amp; Invariants</text>
+  <text x="133" y="225" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#173d70">pinned rules · bounds · schema</text>
+
+  <rect x="36" y="242" width="194" height="44" rx="7" fill="#eef3fa" stroke="#173d70" stroke-width="1.3" />
+  <text x="133" y="261" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0b121e">L1 Context &amp; Typed ACI</text>
+  <text x="133" y="277" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#173d70">read-only tools · compaction</text>
+
+  <!-- Model box -->
+  <rect x="272" y="206" width="154" height="64" rx="7" fill="#FDFCF9" stroke="#173d70" stroke-width="1.4" />
+  <text x="349" y="234" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0b121e">Agent / Model</text>
+  <text x="349" y="253" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#475569">policy · bounded steps</text>
+
+  <!-- Oracle box -->
+  <rect x="468" y="206" width="176" height="64" rx="7" fill="#edf6f1" stroke="#1e7e4e" stroke-width="1.4" />
+  <text x="556" y="234" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0f3d26">Deterministic Oracle</text>
+  <text x="556" y="253" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#1e7e4e">tests · traps · replay gate</text>
+
+  <!-- Receipt box -->
+  <rect x="686" y="206" width="158" height="64" rx="7" fill="#173d70" />
+  <text x="765" y="234" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#FDFCF9">Verified Receipt</text>
+  <text x="765" y="253" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#d9e6f6">pass^k · GRPO reward</text>
+
+  <!-- Connecting arrows bottom lane -->
+  <path d="M 230 212 C 252 212, 250 228, 270 228" fill="none" stroke="#173d70" stroke-width="1.4" marker-end="url(#arr-navy)" />
+  <path d="M 230 264 C 252 264, 250 248, 270 248" fill="none" stroke="#173d70" stroke-width="1.4" marker-end="url(#arr-navy)" />
+  <line x1="426" y1="238" x2="466" y2="238" stroke="#173d70" stroke-width="1.4" marker-end="url(#arr-navy)" />
+  <line x1="644" y1="238" x2="684" y2="238" stroke="#1e7e4e" stroke-width="1.4" marker-end="url(#arr-green)" />
+
+  <!-- Feedback Loop -->
+  <path d="M 556 270 L 556 306 L 133 306 L 133 288" fill="none" stroke="#8a6422" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-ochre)" />
+  <rect x="256" y="295" width="218" height="20" rx="4" fill="#FCFBF8" />
+  <text x="365" y="309" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#8a6422">failure traces refine spec &amp; policy</text>
+
+  <text x="844" y="328" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#94a3b8">0xharryriddle · 2027 essay figure</text>
+</svg>

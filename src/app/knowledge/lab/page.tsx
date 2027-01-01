@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { VisualLabFrame } from '@/components/knowledge/visual-lab-frame'
+import { getKnowledgeIndex } from '@/lib/knowledge'
+
+const { totalSimulations } = getKnowledgeIndex()
 
 export const metadata: Metadata = {
   title: 'Interactive Visual Lab',
@@ -8,8 +11,7 @@ export const metadata: Metadata = {
     'Offline interactive simulations spanning distributed systems, GPU rooflines, matching engines, quant math, RL objectives, and fintech ledgers.',
   openGraph: {
     title: 'Interactive Visual Lab — Knowledge Vault',
-    description:
-      '32 offline synthetic worked-theory simulations paired with the Knowledge Vault monographs.',
+    description: `${totalSimulations} offline synthetic worked-theory simulations paired with the Knowledge Vault monographs.`,
     url: '/knowledge/lab',
   },
 }

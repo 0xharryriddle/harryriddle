@@ -27,9 +27,10 @@ export function StudioDock({ activeTab }: { activeTab: StudioTab }) {
   return (
     <nav
       aria-label="Primary studio navigation"
-      className="floating-chrome fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0 rounded-[10px] border border-[var(--hairline-strong)] p-1 shadow-[0_8px_28px_rgba(11,18,30,0.08)] sm:gap-0.5 md:bottom-5 md:left-auto md:right-5 md:translate-x-0"
+      data-canvas-control
+      className="floating-chrome fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex w-[calc(100%-1.5rem)] max-w-[26rem] -translate-x-1/2 items-center gap-1 rounded-xl border border-[var(--hairline-strong)] p-1 shadow-[0_8px_28px_rgba(11,18,30,0.08)] sm:w-auto sm:max-w-none md:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] md:left-auto md:right-5 md:translate-x-0"
     >
-      <div className="flex items-center gap-0 sm:gap-0.5">
+      <div className="grid min-w-0 flex-1 grid-cols-3 gap-0.5 sm:flex sm:items-center">
         {DOCK_TABS.map((tab) => {
           const isActive = tab.id === activeTab
           return (
@@ -37,7 +38,7 @@ export function StudioDock({ activeTab }: { activeTab: StudioTab }) {
               key={tab.id}
               href={tab.href}
               aria-current={isActive ? 'page' : undefined}
-              className={`press-target inline-flex min-h-[32px] items-center gap-1 whitespace-nowrap rounded-[7px] px-1.5 py-1.5 font-sans text-[10.5px] leading-none transition-colors sm:gap-1.5 sm:px-2.5 sm:text-[13px] ${
+              className={`press-target relative inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-1 font-sans text-[13px] leading-none transition-colors sm:px-2.5 sm:text-sm ${
                 isActive
                   ? 'bg-[var(--bg-recess)] font-medium text-[var(--ink-primary)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -46,7 +47,7 @@ export function StudioDock({ activeTab }: { activeTab: StudioTab }) {
               {isActive ? (
                 <span
                   aria-hidden="true"
-                  className="h-1 w-1 shrink-0 rounded-full bg-[var(--accent-primary)]"
+                  className="absolute bottom-1.5 h-1 w-1 rounded-full bg-[var(--accent-primary)]"
                 />
               ) : null}
               {tab.id === 'knowledge' ? (
@@ -62,32 +63,35 @@ export function StudioDock({ activeTab }: { activeTab: StudioTab }) {
         })}
       </div>
 
-      <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-[var(--hairline)] sm:mx-1" />
+      <span aria-hidden="true" className="h-16 w-px shrink-0 bg-[var(--hairline-strong)] sm:h-5" />
 
-      <div className="flex shrink-0 items-center gap-0 sm:gap-0.5">
+      <div className="flex shrink-0 flex-col items-center gap-0.5 sm:flex-row">
         <button
           type="button"
           onClick={cycleLighting}
           aria-label={lightingLabel}
           title={lightingLabel}
-          className="press-target flex h-8 w-6 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:w-8"
+          className="press-target flex h-11 w-11 items-center justify-center rounded-[7px] text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
         >
           {lighting === 'morning' ? (
-            <Sun className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+            <Sun className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
           ) : lighting === 'golden' ? (
-            <Sunset className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+            <Sunset className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
           ) : (
-            <Moon className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+            <Moon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
           )}
         </button>
         <button
           type="button"
-          onClick={() => setPaletteOpen(true)}
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true })
+            setPaletteOpen(true)
+          }}
           aria-label="Open search palette"
           title="Search (/)"
-          className="press-target flex h-8 w-6 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:w-8"
+          className="press-target flex h-11 w-11 items-center justify-center rounded-[7px] text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
         >
-          <Search className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+          <Search className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
         </button>
       </div>
     </nav>

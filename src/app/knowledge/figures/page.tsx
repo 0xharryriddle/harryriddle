@@ -205,6 +205,38 @@ const CANONICAL_FIGURES: CanonicalFigureSpec[] = [
     noteCodes: ['242', '243'],
     fallbackTrack: 'Distributed & AI',
   },
+  {
+    file: '23_rl_deadly_triad_and_sac_entropy.svg',
+    number: '23',
+    title: 'TD Max-Bias, SAC Entropy & World-Model Horizon',
+    simId: 'rl-td-sac-world',
+    noteCodes: ['261'],
+    fallbackTrack: 'Distributed & AI',
+  },
+  {
+    file: '24_rl_env_curriculum_and_verifiers.svg',
+    number: '24',
+    title: 'GRPO Group Contrast, Verifier Drift & Sandbox Pool',
+    simId: 'rl-env-verifier-curriculum',
+    noteCodes: ['263', '264'],
+    fallbackTrack: 'Distributed & AI',
+  },
+  {
+    file: '25_quant_vol_surface_and_gamma_pnl.svg',
+    number: '25',
+    title: 'SVI Implied Vol Smile, Breeden–Litzenberger & Gamma PnL',
+    simId: 'quant-vol-surface-hedging',
+    noteCodes: ['273'],
+    fallbackTrack: 'Math & Quant',
+  },
+  {
+    file: '26_quant_factor_ir_and_dsr_pbo.svg',
+    number: '26',
+    title: 'Grinold–Kahn IR, Deflated Sharpe (DSR) & Kelly Drag',
+    simId: 'quant-factor-dsr-kelly',
+    noteCodes: ['271', '272', '274'],
+    fallbackTrack: 'Math & Quant',
+  },
 ]
 
 function humanizeFilename(file: string): string {

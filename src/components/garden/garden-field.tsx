@@ -256,13 +256,18 @@ export function GardenField({
       ref={containerRef}
       role="img"
       aria-label="Interactive pixel-buffer botanical robotics garden on blank archival paper featuring swaying project blooms (VietQuant, Tread-Quant easel with moss-capped tuning robot, LatticeBridge coin lotus, hermes-pmxt servo sprout, Santa 2026 laurel, and manuscript folios), large moss-harmonized humanoid, Mars rover, and quadruped robot dog companions, a walking keeper figure watering sprouts, ground BTC, ETH, and SOL coins, and wind-drifting banknotes. Hover to spotlight, click a bloom to open, click robots to greet, or click empty paper to plant."
-      className="relative h-full w-full select-none overflow-hidden"
+      aria-describedby="garden-canvas-help"
+      className="relative h-full w-full touch-manipulation select-none overflow-hidden"
       style={{
         backgroundColor: GARDEN_BG_HEX[lighting],
         cursor: 'crosshair',
       }}
     >
       <canvas ref={canvasRef} className="block" style={{ imageRendering: 'pixelated' }} />
+      <p id="garden-canvas-help" className="sr-only">
+        The canvas is decorative for pointer users. Use the Garden index to navigate every planted
+        item with a keyboard.
+      </p>
       <div
         ref={labelRef}
         aria-hidden="true"

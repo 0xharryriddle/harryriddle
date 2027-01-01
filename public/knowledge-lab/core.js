@@ -2,7 +2,7 @@
 window.HLE = (function () {
   const sims = [];
   const tracks = [
-    { id: "ALL", label: "Tất cả (32)" },
+    { id: "ALL", label: "Tất cả (36)" },
     { id: "Track 3", label: "T3: Distributed" },
     { id: "Track 2", label: "T2: Math/Quant" },
     { id: "Track 4", label: "T4: AI/GPU" },
@@ -41,35 +41,23 @@ window.HLE = (function () {
     return 0.5 * (1 + sign * y);
   }
 
+  // CSS adapts the canvas for lighting without replaying simulation actions.
+  const chartColors = {
+    bg: "#fdfcf9",
+    bg2: "#f1efe8",
+    grid: "#c8c7c2",
+    axis: "#414c5b",
+    text: "#0b121e",
+    muted: "#475569",
+    blue: "#2584bc",
+    green: "#16936b",
+    orange: "#c67910",
+    red: "#c53137",
+    purple: "#7243b5",
+  };
+
   function themeColors() {
-    const light = document.documentElement.getAttribute("data-theme") === "light";
-    return light
-      ? {
-          bg: "#ffffff",
-          bg2: "#f1f5f9",
-          grid: "#cbd5e1",
-          axis: "#475569",
-          text: "#0f172a",
-          muted: "#64748b",
-          blue: "#0284c7",
-          green: "#059669",
-          orange: "#d97706",
-          red: "#dc2626",
-          purple: "#7c3aed",
-        }
-      : {
-          bg: "#0f172a",
-          bg2: "#1e293b",
-          grid: "#334155",
-          axis: "#94a3b8",
-          text: "#e2e8f0",
-          muted: "#94a3b8",
-          blue: "#38bdf8",
-          green: "#34d399",
-          orange: "#fbbf24",
-          red: "#f87171",
-          purple: "#c084fc",
-        };
+    return chartColors;
   }
 
   function el(tag, attrs, children) {
@@ -96,6 +84,9 @@ window.HLE = (function () {
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
+    c.setAttribute("role", "img");
+    c.setAttribute("aria-labelledby", "active-title");
+    c.setAttribute("aria-describedby", "active-desc sim-metrics");
     container.appendChild(c);
     return { canvas: c, ctx: c.getContext("2d"), w, h };
   }
@@ -140,7 +131,7 @@ window.HLE = (function () {
   }
 
   function addSlider(parent, opts) {
-    const valSpan = el("span", { class: "val", text: opts.fmt ? opts.fmt(opts.value) : String(opts.value) });
+    const valSpan = el("span", { class: "val", "aria-hidden": "true" });
     const input = el("input", {
       type: "range",
       min: opts.min,
@@ -148,19 +139,23 @@ window.HLE = (function () {
       step: opts.step ?? 1,
       value: opts.value,
     });
+    function showValue(v) {
+      valSpan.textContent = opts.fmt ? opts.fmt(v) : String(v);
+      if (opts.fmt) input.setAttribute("aria-valuetext", valSpan.textContent);
+    }
+    showValue(opts.value);
     input.addEventListener("input", () => {
       const v = Number(input.value);
-      valSpan.textContent = opts.fmt ? opts.fmt(v) : String(v);
+      showValue(v);
       opts.onChange(v);
     });
-    const row = el("div", { class: "ctrl-row" }, [
-      el("div", { class: "ctrl-label" }, [el("span", { text: opts.label }), valSpan]),
+    parent.appendChild(el("label", { class: "ctrl-row" }, [
+      el("span", { class: "ctrl-label" }, [el("span", { text: opts.label }), valSpan]),
       input,
-    ]);
-    parent.appendChild(row);
+    ]));
     input.setValue = (v) => {
       input.value = String(v);
-      valSpan.textContent = opts.fmt ? opts.fmt(Number(v)) : String(v);
+      showValue(v);
     };
     return input;
   }
@@ -173,7 +168,7 @@ window.HLE = (function () {
       sel.appendChild(opt);
     }
     sel.addEventListener("change", () => onChange(sel.value));
-    parent.appendChild(el("div", { class: "ctrl-row" }, [el("div", { class: "ctrl-label" }, [el("span", { text: label })]), sel]));
+    parent.appendChild(el("label", { class: "ctrl-row" }, [el("span", { class: "ctrl-label", text: label }), sel]));
     sel.setValue = (v) => {
       sel.value = String(v);
     };

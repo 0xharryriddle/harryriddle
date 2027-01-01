@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { KnowledgeHub, type KnowledgeHubNote } from '@/components/knowledge/knowledge-hub'
 import { getKnowledgeIndex } from '@/lib/knowledge'
+import { countUniqueVaultLinks } from '@/lib/knowledge-graph-engine'
 
 export const metadata: Metadata = {
   title: 'Knowledge Vault',
@@ -33,12 +34,15 @@ export default function KnowledgePage() {
     backlinkCount: note.backlinkSlugs.length,
   }))
 
+  const totalLinks = countUniqueVaultLinks(index.notes)
+
   return (
     <KnowledgeHub
       totalNotes={index.totalNotes}
       totalWords={index.totalWords}
       totalFigures={index.totalFigures}
       totalSimulations={index.totalSimulations}
+      totalLinks={totalLinks}
       chapters={index.chapters}
       notes={notes}
     />

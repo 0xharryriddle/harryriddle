@@ -5,6 +5,10 @@ import { MDXRemote } from 'next-mdx-remote/rsc'
 import React from 'react'
 import remarkGfm from 'remark-gfm'
 import { highlight } from 'sugar-high'
+import { slugifyHeading } from '@/app/blog/utils'
+import { LookaheadTrapPlayground } from '@/components/blog-interactive/lookahead-trap-playground'
+import { PassReliabilityPlayground } from '@/components/blog-interactive/pass-reliability-playground'
+import { QuorumCutoverLab } from '@/components/blog-interactive/quorum-cutover-lab'
 
 function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
   const headers = data.headers.map((header, index) => (
@@ -19,12 +23,12 @@ function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
   ))
 
   return (
-    <table>
+    <MarkdownTable>
       <thead>
         <tr>{headers}</tr>
       </thead>
       <tbody>{rows}</tbody>
-    </table>
+    </MarkdownTable>
   )
 }
 
@@ -81,11 +85,20 @@ function RoundedImage({ alt, ...props }: React.ComponentPropsWithoutRef<typeof I
   return <Image alt={alt ?? ''} className="rounded-lg border border-[var(--hairline)]" {...props} />
 }
 
-function Code({ children, ...props }: React.HTMLAttributes<HTMLElement>) {
+function Code({ children, className, ...props }: React.HTMLAttributes<HTMLElement>) {
   const rawCode = typeof children === 'string' ? children : String(children ?? '')
+  const isBlock = Boolean(className?.includes('language-')) || rawCode.includes('\n')
+  if (!isBlock) {
+    return (
+      <code className={className} {...props}>
+        {children}
+      </code>
+    )
+  }
   const codeHTML = highlight(rawCode)
   return (
     <code
+      className={className}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: sugar-high returns escaped HTML spans for code syntax highlighting
       dangerouslySetInnerHTML={{ __html: codeHTML }}
       {...props}
@@ -95,7 +108,7 @@ function Code({ children, ...props }: React.HTMLAttributes<HTMLElement>) {
 
 function Pre({ children, ...props }: React.HTMLAttributes<HTMLPreElement>) {
   return (
-    <div className="relative my-6 overflow-hidden rounded-[3px] border border-[var(--hairline-strong)] bg-[var(--code-bg)] text-[#EFECE4]">
+    <div className="relative my-6 overflow-hidden rounded-[10px] border border-[var(--hairline-strong)] bg-[var(--code-bg)] text-[#EFECE4]">
       <div className="prose-scroll overflow-x-auto">
         <pre
           {...props}
@@ -112,12 +125,13 @@ type CalloutType = 'info' | 'warning' | 'danger' | 'success'
 
 function Callout({ children, type = 'info' }: { children: React.ReactNode; type?: string }) {
   const styles: Record<CalloutType, string> = {
-    info: 'border-[var(--accent-cobalt)]/25 bg-[var(--accent-cobalt-soft)] text-[var(--ink-primary)]',
+    info: 'border-[var(--hairline-strong)] border-l-2 border-l-[var(--accent-cobalt)] bg-[var(--accent-cobalt-soft)] text-[var(--ink-primary)]',
     warning:
-      'border-[var(--accent-secondary)]/35 bg-[var(--accent-secondary-soft)] text-[var(--ink-primary)]',
+      'border-[var(--hairline-strong)] border-l-2 border-l-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)] text-[var(--ink-primary)]',
     danger:
-      'border-[var(--accent-secondary)]/55 bg-[var(--accent-secondary-soft)] text-[var(--ink-primary)]',
-    success: 'border-[var(--signal-pass)]/30 bg-[var(--bg-surface)] text-[var(--ink-primary)]',
+      'border-[var(--hairline-strong)] border-l-2 border-l-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)] text-[var(--ink-primary)]',
+    success:
+      'border-[var(--hairline-strong)] border-l-2 border-l-[var(--signal-pass)] bg-[var(--signal-pass-soft)] text-[var(--ink-primary)]',
   }
 
   const iconClasses: Record<CalloutType, string> = {
@@ -140,14 +154,14 @@ function Callout({ children, type = 'info' }: { children: React.ReactNode; type?
           : Info
 
   return (
-    <div className={`my-6 rounded-[3px] border p-4 ${styles[normalizedType]}`}>
+    <div className={`my-6 rounded-[10px] border p-4 ${styles[normalizedType]}`}>
       <div className="flex items-start gap-3">
         <Icon
           aria-hidden="true"
           className={`mt-0.5 h-4 w-4 shrink-0 ${iconClasses[normalizedType]}`}
           strokeWidth={1.75}
         />
-        <div className="min-w-0 flex-1 text-sm leading-7 text-[var(--ink-secondary)]">
+        <div className="min-w-0 flex-1 text-base leading-7 text-[var(--ink-secondary)]">
           {children}
         </div>
       </div>
@@ -155,15 +169,29 @@ function Callout({ children, type = 'info' }: { children: React.ReactNode; type?
   )
 }
 
-function slugify(str: string) {
-  return str
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/&/g, '-and-')
-    .replace(/[^\w-]+/g, '')
-    .replace(/--+/g, '-')
+function MarkdownTable({ children, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <div className="mdx-table-wrap my-6 overflow-x-auto rounded-[10px] border border-[var(--hairline-strong)]">
+      <table {...props} className="m-0 w-full min-w-[32rem]">
+        {children}
+      </table>
+    </div>
+  )
+}
+
+function MarkdownImage({ alt, src, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) {
+  /* eslint-disable @next/next/no-img-element */
+  return (
+    // biome-ignore lint/performance/noImgElement: MDX markdown images may reference arbitrary external or local SVG paths
+    <img
+      {...props}
+      src={src}
+      alt={alt ?? ''}
+      loading="lazy"
+      className="my-6 w-full rounded-[10px] border border-[var(--hairline-strong)] bg-[#FCFBF8] p-2"
+    />
+  )
+  /* eslint-enable @next/next/no-img-element */
 }
 
 function extractText(node: React.ReactNode): string {
@@ -181,18 +209,18 @@ function extractText(node: React.ReactNode): string {
 
 function createHeading(level: number) {
   const Heading = ({ children, ...rest }: React.HTMLAttributes<HTMLHeadingElement>) => {
-    const slug = slugify(extractText(children))
+    const text = extractText(children).trim()
+    const slug = rest.id ?? slugifyHeading(text)
     return React.createElement(
       `h${level}`,
-      { id: slug, ...rest },
-      [
-        React.createElement('a', {
-          href: `#${slug}`,
-          key: `link-${slug}`,
-          className: 'anchor',
-          'aria-label': 'Link to section',
-        }),
-      ],
+      { className: 'scroll-mt-24', ...rest, id: slug || undefined },
+      slug
+        ? React.createElement('a', {
+            href: `#${slug}`,
+            className: 'anchor',
+            'aria-label': `Link to ${text || slug}`,
+          })
+        : null,
       children,
     )
   }
@@ -210,11 +238,16 @@ const components = {
   h5: createHeading(5),
   h6: createHeading(6),
   Image: RoundedImage,
+  img: MarkdownImage,
+  table: MarkdownTable,
   a: CustomLink,
   code: Code,
   pre: Pre,
   Table,
   Callout,
+  PassReliabilityPlayground,
+  LookaheadTrapPlayground,
+  QuorumCutoverLab,
 }
 
 export function CustomMDX(props: React.ComponentPropsWithoutRef<typeof MDXRemote>) {

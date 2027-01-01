@@ -42,7 +42,7 @@ export default function ProjectDetailPage({ params }: ProjectPageProps) {
           <span>{product.status}</span>
         </div>
 
-        <h1 className="mt-5 font-display text-3xl font-medium leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl">
+        <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-6xl">
           {product.name}
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-lg leading-7 text-[var(--ink-secondary)]">

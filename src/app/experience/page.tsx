@@ -150,6 +150,9 @@ export default function ExperiencePage() {
           my protocol work, which now runs alongside quantitative verification and agentic developer
           tools.
         </p>
+        <p className="mt-5 font-mono text-xs leading-5 text-[var(--ink-muted)]">
+          Professional work · technical training · education · working set
+        </p>
       </header>
 
       <section className="mb-16 sm:mb-20" aria-labelledby="work-title">

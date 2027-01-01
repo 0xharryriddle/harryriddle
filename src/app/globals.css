@@ -128,7 +128,6 @@
 }
 
 html {
-  min-width: 360px;
   scroll-behavior: smooth;
   background-color: var(--bg-canvas);
 }
@@ -140,11 +139,39 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  left: calc(0.75rem + env(safe-area-inset-left, 0px));
+  border-radius: 0.375rem;
+  padding: 0.75rem 1rem;
+  color: var(--accent-primary-ink);
+  background: var(--accent-primary);
+}
+
+.skip-link:not(:focus) {
+  top: -100%;
+}
+
 /* ─── Translucent Navbar Chrome & Atmospheric Backdrop ─── */
 .site-chrome {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   background-color: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+}
+
+.site-chrome + main {
+  scroll-margin-top: calc(69px + env(safe-area-inset-top, 0px));
+}
+
+#mobile-navigation {
+  max-height: calc(100dvh - 69px - env(safe-area-inset-top, 0px));
+  padding-inline: calc(1rem + env(safe-area-inset-left, 0px))
+    calc(1rem + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .saigon-ambient-glow {
@@ -655,39 +682,28 @@ body {
   color: var(--ink-primary);
   font-size: 1.05rem;
   line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 
-.prose .anchor {
-  position: absolute;
-  visibility: hidden;
-  text-decoration: none;
-  margin-left: -1em;
-  padding-right: 0.5em;
-  width: 80%;
-  max-width: 700px;
-  cursor: pointer;
+/* Match the typography plugin's opt-out for embedded interactive content. */
+.prose .anchor:not(:where(.not-prose, .not-prose *)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  min-height: 2rem;
+  margin-inline-end: 0.25rem;
   color: var(--ink-muted);
-}
-
-.prose .anchor:hover {
-  visibility: visible;
-}
-
-.prose .anchor::after {
-  content: "#";
-  color: var(--ink-muted);
+  font-size: 1rem;
   font-weight: 400;
+  text-decoration: none;
 }
 
-.prose .anchor:hover::after {
-  color: var(--accent-primary-text);
+.prose .anchor:not(:where(.not-prose, .not-prose *))::after {
+  content: "#";
 }
 
-.prose *:hover > .anchor {
-  visibility: visible;
-}
-
-.prose a:not(.anchor) {
+.prose a:not(.anchor):not(:where(.not-prose, .not-prose *)) {
   color: var(--accent-cobalt);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent-cobalt) 45%, transparent);
@@ -699,24 +715,31 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .prose a:not(.anchor):hover {
+  .prose .anchor:not(:where(.not-prose, .not-prose *)):hover {
+    color: var(--accent-primary-text);
+  }
+
+  .prose a:not(.anchor):not(:where(.not-prose, .not-prose *)):hover {
     text-decoration-color: var(--accent-cobalt);
   }
 }
 
-.prose .prose-scroll pre,
-.prose pre {
+.prose pre:not(:where(.not-prose, .not-prose *)) {
   margin: 0;
   padding: 0;
   background: transparent;
   border: none;
   box-shadow: none;
   border-radius: 0;
-  overflow: visible;
+  overflow-x: auto;
   font-size: 0.875rem;
 }
 
-.prose pre code {
+.prose .prose-scroll pre:not(:where(.not-prose, .not-prose *)) {
+  overflow: visible;
+}
+
+.prose pre code:not(:where(.not-prose, .not-prose *)) {
   display: block;
   padding: 1rem;
   border: none;
@@ -727,21 +750,31 @@ body {
   font-family: var(--font-mono), monospace;
 }
 
-.prose :not(pre) > code {
-  padding: 0.15rem 0.375rem;
-  border-radius: 0.25rem;
-  font-size: 0.875em;
+.prose :not(pre) > code:not(:where(.not-prose, .not-prose *)) {
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.3rem;
+  font-size: 0.86em;
   font-family: var(--font-mono), monospace;
+  font-weight: 500;
   background-color: var(--bg-subtle);
   color: var(--ink-primary);
   border: 1px solid var(--hairline);
 }
 
-.prose code span {
+.prose :not(pre) > code:not(:where(.not-prose, .not-prose *))::before,
+.prose :not(pre) > code:not(:where(.not-prose, .not-prose *))::after {
+  content: none;
+}
+
+.prose :not(pre) > code span:not(:where(.not-prose, .not-prose *)) {
+  color: inherit;
+}
+
+.prose code span:not(:where(.not-prose, .not-prose *)) {
   font-weight: 500;
 }
 
-.prose img {
+.prose img:not(:where(.not-prose, .not-prose *)) {
   margin: 1.5rem 0;
   border-radius: 0.25rem;
   max-width: 100%;
@@ -749,15 +782,15 @@ body {
   border: 1px solid var(--hairline-strong);
 }
 
-.prose p {
+.prose p:not(:where(.not-prose, .not-prose *)) {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
   color: var(--ink-secondary);
   line-height: 1.75;
 }
 
-.prose h1,
-.prose h2 {
+.prose h1:not(:where(.not-prose, .not-prose *)),
+.prose h2:not(:where(.not-prose, .not-prose *)) {
   font-family: var(--font-serif), Georgia, serif;
   font-optical-sizing: auto;
   font-weight: 500;
@@ -765,21 +798,21 @@ body {
   color: var(--ink-primary);
 }
 
-.prose h1 {
+.prose h1:not(:where(.not-prose, .not-prose *)) {
   font-size: 1.875rem;
   line-height: 1.2;
   margin-top: 2.5rem;
   margin-bottom: 1rem;
 }
 
-.prose h2 {
+.prose h2:not(:where(.not-prose, .not-prose *)) {
   font-size: 1.5rem;
   line-height: 1.25;
   margin-top: 2.5rem;
   margin-bottom: 0.875rem;
 }
 
-.prose h3 {
+.prose h3:not(:where(.not-prose, .not-prose *)) {
   font-size: 1.2rem;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -788,7 +821,7 @@ body {
   margin-bottom: 0.75rem;
 }
 
-.prose h4 {
+.prose h4:not(:where(.not-prose, .not-prose *)) {
   font-size: 1rem;
   font-weight: 500;
   color: var(--ink-primary);
@@ -796,33 +829,33 @@ body {
   margin-bottom: 0.5rem;
 }
 
-.prose strong {
+.prose strong:not(:where(.not-prose, .not-prose *)) {
   font-weight: 600;
   color: var(--ink-primary);
 }
 
-.prose ul {
+.prose ul:not(:where(.not-prose, .not-prose *)) {
   list-style-type: disc;
   padding-left: 1.5rem;
   margin-top: 1rem;
   margin-bottom: 1rem;
 }
 
-.prose ol {
+.prose ol:not(:where(.not-prose, .not-prose *)) {
   list-style-type: decimal;
   padding-left: 1.5rem;
   margin-top: 1rem;
   margin-bottom: 1rem;
 }
 
-.prose li {
+.prose li:not(:where(.not-prose, .not-prose *)) {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
   color: var(--ink-secondary);
   line-height: 1.75;
 }
 
-.prose blockquote {
+.prose blockquote:not(:where(.not-prose, .not-prose *)) {
   border-left: 2px solid var(--accent-primary);
   padding-left: 1rem;
   margin-top: 1.5rem;
@@ -830,11 +863,11 @@ body {
   color: var(--ink-secondary);
 }
 
-.prose > :first-child {
+.prose > :first-child:not(.not-prose) {
   margin-top: 0;
 }
 
-.prose table {
+.prose table:not(:where(.not-prose, .not-prose *)) {
   width: 100%;
   display: table;
   border-collapse: collapse;
@@ -844,7 +877,7 @@ body {
   border: 1px solid var(--hairline-strong);
 }
 
-.prose th {
+.prose th:not(:where(.not-prose, .not-prose *)) {
   text-align: left;
   font-weight: 500;
   padding: 0.625rem 0.75rem;
@@ -853,10 +886,19 @@ body {
   border-bottom: 1px solid var(--hairline-strong);
 }
 
-.prose td {
+.prose td:not(:where(.not-prose, .not-prose *)) {
   padding: 0.625rem 0.75rem;
   color: var(--ink-secondary);
   border-bottom: 1px solid var(--hairline);
+}
+
+.mdx-table-wrap table {
+  margin: 0;
+  border: 0;
+}
+
+.mdx-table-wrap tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 /* ─── Knowledge Vault Archival Print Prose ─── */
@@ -1096,19 +1138,12 @@ body {
   margin: 0 auto;
 }
 
-/* ─── Scrollbar hide ─── */
-.prose-scroll::-webkit-scrollbar,
-pre::-webkit-scrollbar {
-  display: none;
-}
-
-.prose-scroll,
-pre {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
 /* ─── Form inputs ─── */
+@media (pointer: coarse) {
+  html :is(input, textarea, select, [contenteditable="true"]) {
+    font-size: max(16px, 1rem);
+  }
+}
 input[type="text"],
 input[type="email"],
 input[type="search"] {

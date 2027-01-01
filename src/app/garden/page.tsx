@@ -17,6 +17,7 @@ export default async function GardenPage() {
     summary: post.summary,
     readingTime: post.readingTime,
     tags: post.tags,
+    kind: post.kind,
   }))
   return <GardenStage posts={gardenPosts} />
 }

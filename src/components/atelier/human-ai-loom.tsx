@@ -63,9 +63,9 @@ export function LoomTokenChip({
       onClick={() => onActivate(token.id)}
       disabled={fed}
       aria-label={fed ? `${token.label} already verified` : `Feed ${token.label} to AI Companion`}
-      className={`press-target flex w-[166px] items-center gap-2 rounded-[9px] border px-3 py-2 text-left transition-[opacity,border-color,background-color] ${
+      className={`press-target flex min-h-14 w-full items-center gap-2 rounded-[9px] border px-2.5 py-2 text-left transition-[border-color,background-color] ${
         fed
-          ? 'border-[var(--hairline)] bg-[var(--bg-recess)] opacity-55'
+          ? 'border-[var(--hairline)] bg-[var(--bg-recess)]'
           : 'border-[var(--hairline-strong)] bg-[var(--bg-surface)] shadow-[0_3px_10px_rgba(11,18,30,0.06)] hover:border-[var(--accent-primary)]'
       }`}
     >
@@ -83,10 +83,10 @@ export function LoomTokenChip({
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-display text-[12px] font-medium leading-tight text-[var(--ink-primary)]">
+        <span className="block font-display text-sm font-medium leading-tight text-[var(--ink-primary)]">
           {token.label}
         </span>
-        <span className="block truncate font-mono text-[10px] text-[var(--ink-muted)]">
+        <span className="mt-0.5 block font-mono text-[11px] leading-snug text-[var(--ink-muted)]">
           {token.sublabel} · {token.metric}
         </span>
       </span>
@@ -110,7 +110,8 @@ export function HumanAILoomCard({
 
   return (
     <div
-      className={`w-[300px] rounded-[12px] border p-4 transition-[border-color,background-color] duration-150 ${
+      data-loom-target
+      className={`w-full rounded-[12px] border p-4 transition-[border-color,background-color] duration-150 ${
         hoverActive
           ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
           : complete
@@ -149,12 +150,12 @@ export function HumanAILoomCard({
             <rect x="14.5" y="4" width="3" height="3" fill="var(--accent-primary)" />
           </svg>
           <div>
-            <p className="font-display text-[13px] font-medium leading-tight text-[var(--ink-primary)]">
+            <p className="font-serif text-lg font-medium leading-tight text-[var(--ink-primary)]">
               Human × AI Companion
             </p>
             <p
               aria-live="polite"
-              className="font-mono text-[10px] tabular-nums text-[var(--ink-muted)]"
+              className="mt-0.5 font-mono text-xs tabular-nums text-[var(--ink-muted)]"
             >
               {count}/{LOOM_TOKENS.length} evidence woven
             </p>
@@ -165,7 +166,7 @@ export function HumanAILoomCard({
           <button
             type="button"
             onClick={onReset}
-            className="font-mono text-[10px] text-[var(--ink-muted)] underline underline-offset-2 hover:text-[var(--ink-primary)]"
+            className="min-h-11 min-w-11 font-mono text-xs text-[var(--ink-secondary)] underline underline-offset-2 hover:text-[var(--ink-primary)]"
           >
             reset
           </button>
@@ -184,9 +185,8 @@ export function HumanAILoomCard({
       </div>
 
       {count === 0 ? (
-        <p className="mt-3 text-[12px] leading-[1.5] text-[var(--ink-muted)]">
-          Drag or click any artifact token to hand it to the companion and inspect a real verified
-          receipt.
+        <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+          Choose a token to see the evidence behind a project. Open its receipt for details.
         </p>
       ) : (
         <ul className="mt-3 space-y-1.5">
@@ -197,14 +197,17 @@ export function HumanAILoomCard({
               <li key={id}>
                 <button
                   type="button"
-                  onClick={() => onInspectDetail(token.detailId)}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true })
+                    onInspectDetail(token.detailId)
+                  }}
                   className="flex w-full items-start gap-2 rounded-[6px] border border-[var(--hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-left transition-colors hover:border-[var(--accent-primary)]"
                 >
                   <Check
                     className="mt-0.5 h-3 w-3 shrink-0 text-[var(--signal-pass)]"
                     aria-hidden="true"
                   />
-                  <span className="font-mono text-[10.5px] leading-[1.45] text-[var(--ink-secondary)]">
+                  <span className="text-sm leading-[1.4] text-[var(--ink-secondary)]">
                     {token.receipt}
                   </span>
                 </button>
@@ -215,15 +218,8 @@ export function HumanAILoomCard({
       )}
 
       {complete ? (
-        <p className="mt-3 flex items-start gap-1.5 border-t border-[var(--hairline)] pt-2.5 text-[11.5px] leading-[1.5] text-[var(--ink-primary)]">
-          <Check
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--signal-pass)]"
-            strokeWidth={2.2}
-            aria-hidden="true"
-          />
-          <span>
-            Industrial leverage multiplied muscle; verifiable AI multiplies human thought.
-          </span>
+        <p className="mt-3 border-t border-[var(--hairline)] pt-2.5 text-sm leading-snug text-[var(--ink-primary)]">
+          All three receipts are ready to explore.
         </p>
       ) : null}
     </div>

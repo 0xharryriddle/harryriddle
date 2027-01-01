@@ -17,7 +17,7 @@ export default function ProjectsPage() {
           <span className="tick-mark" aria-hidden="true" />
           <span>SYSTEMS ARCHIVE</span>
         </p>
-        <h1 className="font-display text-3xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-4xl">
+        <h1 className="font-serif text-4xl font-medium leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl">
           Systems
         </h1>
         <p className="mt-5 font-editorial text-lg leading-8 text-[var(--ink-secondary)]">
@@ -30,7 +30,7 @@ export default function ProjectsPage() {
         <div className="section-heading">
           <h2
             id="systems-catalog-title"
-            className="font-display text-lg font-medium tracking-[-0.01em] text-[var(--ink-primary)]"
+            className="font-serif text-xl font-medium tracking-[-0.01em] text-[var(--ink-primary)]"
           >
             Public Systems Index
           </h2>
@@ -45,7 +45,7 @@ export default function ProjectsPage() {
             return (
               <article
                 key={product.slug}
-                className="surface-veil flex flex-col justify-between rounded-[14px] border border-[var(--hairline)] p-6"
+                className="surface-veil flex flex-col justify-between rounded-[10px] border border-[var(--hairline-strong)] p-6"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-4 font-mono text-xs text-[var(--ink-muted)] tabular-nums">
@@ -73,7 +73,7 @@ export default function ProjectsPage() {
                     </Link>
                   )}
 
-                  <h3 className="font-display text-xl font-medium tracking-[-0.015em] text-[var(--ink-primary)]">
+                  <h3 className="font-serif text-xl font-medium tracking-[-0.015em] text-[var(--ink-primary)]">
                     <Link
                       href={`/projects/${product.slug}`}
                       className="transition-colors hover:text-[var(--accent-primary-text)]"
