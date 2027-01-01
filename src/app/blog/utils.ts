@@ -32,7 +32,7 @@ export interface UnifiedBlogPost {
 }
 
 const INTERACTIVE_COMPONENT_RE =
-  /<(PassReliabilityPlayground|LookaheadTrapPlayground|QuorumCutoverLab)\b/
+  /<(PassReliabilityPlayground|PromptPlaybookVault|LookaheadTrapPlayground|QuorumCutoverLab)\b/
 
 function detectInteractiveComponent(content: string): boolean {
   return INTERACTIVE_COMPONENT_RE.test(content)
