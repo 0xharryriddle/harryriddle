@@ -50,6 +50,9 @@ export default function CommunityPage() {
           These are working guides rather than a formal course. Commands and failure points stay
           close to the code, while speaking and mentorship stay empty until confirmed.
         </p>
+        <p className="mt-5 font-mono text-xs leading-5 text-[var(--ink-muted)]">
+          Published guides open below. Planned topics remain visible for context.
+        </p>
       </header>
 
       <div>

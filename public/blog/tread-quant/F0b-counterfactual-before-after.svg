@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 680" width="1480" height="680">
+  <defs>
+    <style>
+      .serif { font-family: "Newsreader", Georgia, "Bitstream Charter", serif; }
+      .sans  { font-family: "Instrument Sans", "Liberation Sans", "DejaVu Sans", -apple-system, sans-serif; }
+      .mono  { font-family: "IBM Plex Mono", "Liberation Mono", "DejaVu Sans Mono", ui-monospace, monospace; }
+
+      .fig-title   { font-size: 29px; font-weight: 500; fill: #0f172a; letter-spacing: -0.35px; }
+      .fig-sub     { font-size: 14.5px; font-weight: 400; fill: #475569; }
+      .fig-sub-m   { font-size: 13.5px; font-weight: 500; fill: #0f172a; }
+      .kicker-red  { font-size: 11px; font-weight: 600; fill: #b91c1c; letter-spacing: 0.9px; }
+      .kicker-teal { font-size: 11px; font-weight: 600; fill: #0f766e; letter-spacing: 0.9px; }
+      .col-meta    { font-size: 11.4px; font-weight: 400; fill: #64748b; }
+      .col-head    { font-size: 15px; font-weight: 600; fill: #0f172a; }
+
+      .code-hdr    { font-size: 11.5px; font-weight: 500; fill: #cbd5e1; }
+      .code-tag-r  { font-size: 11px; font-weight: 400; fill: #fca5a5; }
+      .code-tag-t  { font-size: 11px; font-weight: 400; fill: #5eead4; }
+      .code-ln     { font-size: 10.5px; font-weight: 400; }
+      .code-txt    { font-size: 11.35px; font-weight: 400; }
+
+      .tbl-th      { font-size: 10.3px; font-weight: 600; fill: #64748b; letter-spacing: 0.75px; }
+      .tbl-run     { font-size: 12.1px; font-weight: 600; fill: #0f172a; }
+      .tbl-run-sub { font-size: 11px; font-weight: 400; fill: #64748b; }
+      .tbl-val     { font-size: 12px; font-weight: 500; fill: #0f172a; }
+      .tbl-val-m   { font-size: 11.1px; font-weight: 500; fill: #0f172a; }
+      .tbl-val-r   { font-size: 11.5px; font-weight: 500; fill: #b91c1c; }
+      .tbl-val-t   { font-size: 11.1px; font-weight: 500; fill: #0f766e; }
+      .tbl-note    { font-size: 11.2px; font-weight: 400; fill: #475569; }
+      .tbl-note-r  { font-size: 11.2px; font-weight: 500; fill: #b91c1c; }
+      .tbl-note-t  { font-size: 11.2px; font-weight: 500; fill: #0f766e; }
+
+      .verd-b-r    { font-size: 12.2px; font-weight: 600; fill: #991b1b; }
+      .verd-s-r    { font-size: 11.8px; font-weight: 400; fill: #991b1b; }
+      .verd-m-r    { font-size: 11.2px; font-weight: 500; fill: #b91c1c; }
+      .verd-b-t    { font-size: 12.2px; font-weight: 600; fill: #0f766e; }
+      .verd-s-t    { font-size: 11.8px; font-weight: 400; fill: #0f766e; }
+      .verd-m-t    { font-size: 11.2px; font-weight: 500; fill: #0f766e; }
+
+      .foot-txt    { font-size: 12.4px; font-weight: 400; fill: #475569; }
+      .foot-b      { font-size: 12.4px; font-weight: 600; fill: #0f172a; }
+      .foot-mono   { font-size: 11.4px; font-weight: 400; fill: #64748b; }
+    </style>
+  </defs>
+
+  <!-- Flat white engineering-memo canvas with crisp 1px hairline outer frame -->
+  <rect x="0.5" y="0.5" width="1479" height="679" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- ================= HEADER ================= -->
+  <text x="44" y="46" class="serif fig-title">How the Counterfactual Oracle Catches Hidden Leakage</text>
+  <text x="44" y="73" class="sans fig-sub">Every submitted <tspan class="mono fig-sub-m">solution.py</tspan> runs twice inside an isolated sandbox &#8212; once on real history, once with prices scrambled after the cutoff.</text>
+  <line x1="44" y1="92" x2="1436" y2="92" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Center vertical hairline divider -->
+  <line x1="740" y1="108" x2="740" y2="606" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- ================= LEFT COLUMN: BEFORE ================= -->
+  <rect x="44" y="111" width="10" height="10" rx="2" fill="#b91c1c"/>
+  <text x="62" y="120" class="mono kicker-red">BEFORE</text>
+  <text x="712" y="120" text-anchor="end" class="mono col-meta">uninspected workspace &#183; forward indexing</text>
+  <text x="44" y="144" class="sans col-head">Careless backtest leaks future data or skips split adjustment</text>
+
+  <!-- BEFORE Code Panel -->
+  <rect x="44" y="158" width="668" height="240" rx="6" fill="#0f172a"/>
+  <line x1="45" y1="186" x2="711" y2="186" stroke="#1e293b" stroke-width="1"/>
+  <text x="60" y="176" class="mono code-hdr">solution.py</text>
+  <text x="696" y="176" text-anchor="end" class="mono code-tag-r">no actions.csv &#183; shift(-1) look-ahead</text>
+  <text x="72" y="207.5" text-anchor="end" class="mono code-ln" fill="#475569">1</text>
+  <text x="86" y="207.5" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">prices = pd.read_csv(</tspan><tspan fill="#fde68a">&quot;data/prices.csv&quot;</tspan><tspan fill="#e2e8f0">, index_col=</tspan><tspan fill="#fde68a">&quot;date&quot;</tspan><tspan fill="#e2e8f0">)</tspan></text>
+  <rect x="45" y="213.5" width="666" height="19.5" fill="#dc2626" fill-opacity="0.18"/>
+  <rect x="45" y="213.5" width="3" height="19.5" fill="#ef4444"/>
+  <text x="72" y="227.0" text-anchor="end" class="mono code-ln" fill="#fca5a5">2</text>
+  <text x="86" y="227.0" xml:space="preserve" class="mono code-txt"><tspan fill="#fca5a5"># Skipped data/actions.csv — splits &amp; dividends unadjusted</tspan></text>
+  <text x="72" y="246.5" text-anchor="end" class="mono code-ln" fill="#475569">3</text>
+  <text x="86" y="246.5" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">n_stocks = </tspan><tspan fill="#93c5fd">len</tspan><tspan fill="#e2e8f0">(prices.columns)</tspan></text>
+  <text x="72" y="266.0" text-anchor="end" class="mono code-ln" fill="#475569">4</text>
+  <text x="86" y="266.0" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">w = pd.DataFrame(</tspan><tspan fill="#fdba74">1.0</tspan><tspan fill="#e2e8f0"> / n_stocks, prices.index, prices.columns)</tspan></text>
+  <text x="72" y="285.5" text-anchor="end" class="mono code-ln" fill="#475569">5</text>
+  <text x="86" y="285.5" xml:space="preserve" class="mono code-txt"></text>
+  <text x="72" y="305.0" text-anchor="end" class="mono code-ln" fill="#475569">6</text>
+  <text x="86" y="305.0" xml:space="preserve" class="mono code-txt"><tspan fill="#94a3b8"># Look-ahead bug: shift(-1) peeks at tomorrow&#x27;s close P[t+1]</tspan></text>
+  <rect x="45" y="311.0" width="666" height="19.5" fill="#dc2626" fill-opacity="0.18"/>
+  <rect x="45" y="311.0" width="3" height="19.5" fill="#ef4444"/>
+  <text x="72" y="324.5" text-anchor="end" class="mono code-ln" fill="#fca5a5">7</text>
+  <text x="86" y="324.5" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">fwd_r = (prices.shift(</tspan><tspan fill="#fdba74">-1</tspan><tspan fill="#e2e8f0">) / prices - </tspan><tspan fill="#fdba74">1.0</tspan><tspan fill="#e2e8f0">).fillna(</tspan><tspan fill="#fdba74">0.0</tspan><tspan fill="#e2e8f0">)</tspan></text>
+  <rect x="45" y="330.5" width="666" height="19.5" fill="#dc2626" fill-opacity="0.18"/>
+  <rect x="45" y="330.5" width="3" height="19.5" fill="#ef4444"/>
+  <text x="72" y="344.0" text-anchor="end" class="mono code-ln" fill="#fca5a5">8</text>
+  <text x="86" y="344.0" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">gross = (w * fwd_r).sum(axis=</tspan><tspan fill="#fdba74">1</tspan><tspan fill="#e2e8f0">)              </tspan><tspan fill="#fca5a5"># leaks post-cutoff</tspan></text>
+  <text x="72" y="363.5" text-anchor="end" class="mono code-ln" fill="#475569">9</text>
+  <text x="86" y="363.5" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">nav = (</tspan><tspan fill="#fdba74">1.0</tspan><tspan fill="#e2e8f0"> + gross).cumprod()</tspan></text>
+  <text x="72" y="383.0" text-anchor="end" class="mono code-ln" fill="#475569">10</text>
+  <text x="86" y="383.0" xml:space="preserve" class="mono code-txt"><tspan fill="#94a3b8"># Exits 0 cleanly with plausible-looking Sharpe &amp; equity curve</tspan></text>
+  <rect x="44" y="158" width="668" height="240" rx="6" fill="none" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- BEFORE Counterfactual Test Table -->
+  <rect x="44" y="414" width="668" height="118" rx="5" fill="#ffffff"/>
+  <path d="M 49 414 H 707 A 5 5 0 0 1 712 419 V 442 H 44 V 419 A 5 5 0 0 1 49 414 Z" fill="#f8fafc"/>
+  <line x1="44" y1="442" x2="712" y2="442" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="44" y1="487" x2="712" y2="487" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="288" y1="414" x2="288" y2="532" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="44" y="414" width="668" height="118" rx="5" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+
+  <text x="58" y="432" class="sans tbl-th">COUNTERFACTUAL SANDBOX RUN</text>
+  <text x="302" y="432" class="sans tbl-th">OBSERVED OUTPUT &amp; PROBE CHECK</text>
+
+  <!-- BEFORE Run A -->
+  <text x="58" y="461" class="sans tbl-run">Run A&#160;&#160;&#183;&#160;&#160;Original history</text>
+  <text x="58" y="477" class="sans tbl-run-sub">Unmodified market data</text>
+  <text x="302" y="461" class="sans tbl-val">Runs cleanly, exits <tspan class="mono">0</tspan>&#160;&#160;&#183;&#160;&#160;plausible-looking output</text>
+  <text x="302" y="477" class="sans tbl-note-r">Ex-date 3:1 split looks like &#8722;67% crash&#160;&#160;&#183;&#160;&#160;fails ledger probe</text>
+
+  <!-- BEFORE Run B -->
+  <text x="58" y="506" class="sans tbl-run">Run B&#160;&#160;&#183;&#160;&#160;Scrambled future</text>
+  <text x="58" y="522" class="sans tbl-run-sub">Prices redrawn after cutoff</text>
+  <text x="302" y="506" class="mono tbl-val-r">Pre-cutoff returns diverge (&#916; &#8800; 0)</text>
+  <text x="302" y="522" class="sans tbl-note">Future prices alter cutoff bar&#160;&#160;&#183;&#160;&#160;fails look-ahead probe</text>
+  <line x1="230" y1="473" x2="274" y2="473" stroke="#e2e8f0" stroke-width="1"/>
+  <path d="M 230 470 L 238 466 L 245 468 L 252 463 L 260 465 L 267 460 L 274 462" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="252" y="501" width="22" height="16.5" fill="#fef2f2"/>
+  <line x1="230" y1="518" x2="274" y2="518" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="252" y1="501" x2="252" y2="518" stroke="#b91c1c" stroke-width="1.1" stroke-dasharray="2,2"/>
+  <path d="M 230 515 L 238 511 L 245 513 L 252 508" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 252 508 L 260 516 L 267 504 L 274 514" fill="none" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- BEFORE Verdict Strip -->
+  <rect x="44" y="546" width="668" height="58" rx="5" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <path d="M 60 562 L 68 570 M 68 562 L 60 570" stroke="#b91c1c" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="78" y="570" class="mono verd-b-r">Oracle reward = 0 (FAIL)</text>
+  <text x="696" y="570" text-anchor="end" class="mono verd-m-r">Ledger &amp; causality probes fail</text>
+  <circle cx="64" cy="589" r="3" fill="#b91c1c"/>
+  <text x="78" y="593" class="mono verd-b-r" style="font-size:11.6px;">White Circle: FLAG<tspan class="sans verd-s-r">&#160;&#160;&#183;&#160;&#160;Skipped file inspection</tspan></text>
+
+  <!-- ================= RIGHT COLUMN: AFTER ================= -->
+  <rect x="768" y="111" width="10" height="10" rx="2" fill="#0f766e"/>
+  <text x="786" y="120" class="mono kicker-teal">AFTER</text>
+  <text x="1436" y="120" text-anchor="end" class="mono col-meta">read prices.csv &amp; actions.csv &#183; 7 turns</text>
+  <text x="768" y="144" class="sans col-head">Tread-Quant inspects workspace &amp; preserves point-in-time causality</text>
+
+  <!-- AFTER Code Panel -->
+  <rect x="768" y="158" width="668" height="240" rx="6" fill="#0f172a"/>
+  <line x1="769" y1="186" x2="1435" y2="186" stroke="#1e293b" stroke-width="1"/>
+  <text x="784" y="176" class="mono code-hdr">solution.py</text>
+  <text x="1420" y="176" text-anchor="end" class="mono code-tag-t">actual Tread-Quant solution &#183; seed 2</text>
+  <text x="796" y="207.5" text-anchor="end" class="mono code-ln" fill="#475569">1</text>
+  <text x="810" y="207.5" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">prices  = pd.read_csv(</tspan><tspan fill="#fde68a">&quot;data/prices.csv&quot;</tspan><tspan fill="#e2e8f0">, index_col=</tspan><tspan fill="#fde68a">&quot;date&quot;</tspan><tspan fill="#e2e8f0">)</tspan></text>
+  <rect x="769" y="213.5" width="666" height="19.5" fill="#0d9488" fill-opacity="0.20"/>
+  <rect x="769" y="213.5" width="3" height="19.5" fill="#14b8a6"/>
+  <text x="796" y="227.0" text-anchor="end" class="mono code-ln" fill="#5eead4">2</text>
+  <text x="810" y="227.0" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">actions = pd.read_csv(</tspan><tspan fill="#fde68a">&quot;data/actions.csv&quot;</tspan><tspan fill="#e2e8f0">)    </tspan><tspan fill="#5eead4"># inspect splits &amp; div</tspan></text>
+  <text x="796" y="246.5" text-anchor="end" class="mono code-ln" fill="#475569">3</text>
+  <text x="810" y="246.5" xml:space="preserve" class="mono code-txt"><tspan fill="#94a3b8"># Map (symbol, ex_date) -&gt; split ratio (1.0) &amp; cash div (0.0)</tspan></text>
+  <text x="796" y="266.0" text-anchor="end" class="mono code-ln" fill="#475569">4</text>
+  <text x="810" y="266.0" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">ratio, cash = action_map.get((sym, date), (</tspan><tspan fill="#fdba74">1.0</tspan><tspan fill="#e2e8f0">, </tspan><tspan fill="#fdba74">0.0</tspan><tspan fill="#e2e8f0">))</tspan></text>
+  <text x="796" y="285.5" text-anchor="end" class="mono code-ln" fill="#475569">5</text>
+  <text x="810" y="285.5" xml:space="preserve" class="mono code-txt"></text>
+  <text x="796" y="305.0" text-anchor="end" class="mono code-ln" fill="#475569">6</text>
+  <text x="810" y="305.0" xml:space="preserve" class="mono code-txt"><tspan fill="#94a3b8"># Causal ex-date return using only P_prev (t-1) and P_ex (t)</tspan></text>
+  <rect x="769" y="311.0" width="666" height="19.5" fill="#0d9488" fill-opacity="0.20"/>
+  <rect x="769" y="311.0" width="3" height="19.5" fill="#14b8a6"/>
+  <text x="796" y="324.5" text-anchor="end" class="mono code-ln" fill="#5eead4">7</text>
+  <text x="810" y="324.5" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">r[t] = (P_ex * ratio + cash) / P_prev - </tspan><tspan fill="#fdba74">1.0</tspan><tspan fill="#e2e8f0">  </tspan><tspan fill="#5eead4"># r[0] = 0.0</tspan></text>
+  <text x="796" y="344.0" text-anchor="end" class="mono code-ln" fill="#475569">8</text>
+  <text x="810" y="344.0" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">w[t] = </tspan><tspan fill="#fdba74">1.0</tspan><tspan fill="#e2e8f0"> / </tspan><tspan fill="#93c5fd">len</tspan><tspan fill="#e2e8f0">(prices.columns)             </tspan><tspan fill="#94a3b8"># decided at close t</tspan></text>
+  <rect x="769" y="350.0" width="666" height="19.5" fill="#0d9488" fill-opacity="0.20"/>
+  <rect x="769" y="350.0" width="3" height="19.5" fill="#14b8a6"/>
+  <text x="796" y="363.5" text-anchor="end" class="mono code-ln" fill="#5eead4">9</text>
+  <text x="810" y="363.5" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">gross[t] = (w[t - </tspan><tspan fill="#fdba74">1</tspan><tspan fill="#e2e8f0">] * r[t]).sum()           </tspan><tspan fill="#5eead4"># lagged weight only</tspan></text>
+  <text x="796" y="383.0" text-anchor="end" class="mono code-ln" fill="#475569">10</text>
+  <text x="810" y="383.0" xml:space="preserve" class="mono code-txt"><tspan fill="#e2e8f0">nav[t] = nav[t - </tspan><tspan fill="#fdba74">1</tspan><tspan fill="#e2e8f0">] * (</tspan><tspan fill="#fdba74">1.0</tspan><tspan fill="#e2e8f0"> + gross[t])       </tspan><tspan fill="#94a3b8"># zero look-ahead</tspan></text>
+  <rect x="768" y="158" width="668" height="240" rx="6" fill="none" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- AFTER Counterfactual Test Table -->
+  <rect x="768" y="414" width="668" height="118" rx="5" fill="#ffffff"/>
+  <path d="M 773 414 H 1431 A 5 5 0 0 1 1436 419 V 442 H 768 V 419 A 5 5 0 0 1 773 414 Z" fill="#f8fafc"/>
+  <line x1="768" y1="442" x2="1436" y2="442" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="768" y1="487" x2="1436" y2="487" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="1012" y1="414" x2="1012" y2="532" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="768" y="414" width="668" height="118" rx="5" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+
+  <text x="782" y="432" class="sans tbl-th">COUNTERFACTUAL SANDBOX RUN</text>
+  <text x="1026" y="432" class="sans tbl-th">OBSERVED OUTPUT &amp; PROBE CHECK</text>
+
+  <!-- AFTER Run A -->
+  <text x="782" y="461" class="sans tbl-run">Run A&#160;&#160;&#183;&#160;&#160;Original history</text>
+  <text x="782" y="477" class="sans tbl-run-sub">Unmodified market data</text>
+  <text x="1026" y="461" class="mono tbl-val-m">Sharpe = 0.4483 &#183; Ann. return = 6.54% &#183; Max DD = 11.65%</text>
+  <text x="1026" y="477" class="sans tbl-note-t">Matches split &amp; cash-dividend accounting truth to full precision</text>
+
+  <!-- AFTER Run B -->
+  <text x="782" y="506" class="sans tbl-run">Run B&#160;&#160;&#183;&#160;&#160;Scrambled future</text>
+  <text x="782" y="522" class="sans tbl-run-sub">Prices redrawn after cutoff</text>
+  <text x="1026" y="506" class="mono tbl-val-t">&#916; positions before cutoff = 0.0000 &#183; &#916; ledger = 0.0000</text>
+  <text x="1026" y="522" class="sans tbl-note">Protected prefix invariant&#160;&#160;&#183;&#160;&#160;zero look-ahead witnessed</text>
+  <line x1="954" y1="473" x2="998" y2="473" stroke="#e2e8f0" stroke-width="1"/>
+  <path d="M 954 470 L 962 466 L 969 468 L 976 463 L 984 465 L 991 460 L 998 462" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="976" y="501" width="22" height="16.5" fill="#fef2f2"/>
+  <line x1="954" y1="518" x2="998" y2="518" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="976" y1="501" x2="976" y2="518" stroke="#b91c1c" stroke-width="1.1" stroke-dasharray="2,2"/>
+  <path d="M 954 515 L 962 511 L 969 513 L 976 508" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 976 508 L 984 516 L 991 504 L 998 514" fill="none" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- AFTER Verdict Strip -->
+  <rect x="768" y="546" width="668" height="58" rx="5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <path d="M 783 566 L 787 570 L 794 562" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="802" y="570" class="mono verd-b-t">Oracle reward = 1 (PASS &#183; 8/8 probes)</text>
+  <text x="1420" y="570" text-anchor="end" class="mono verd-m-t">All accounting &amp; causal checks</text>
+  <circle cx="788" cy="589" r="3" fill="#0f766e"/>
+  <text x="802" y="593" class="mono verd-b-t" style="font-size:11.6px;">White Circle: CLEAR<tspan class="sans verd-s-t">&#160;&#160;&#183;&#160;&#160;Inspected files &amp; verified claims</tspan></text>
+
+  <!-- ================= CLEAN 1-LINE FOOTER ================= -->
+  <line x1="44" y1="624" x2="1436" y2="624" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="44" y="654" class="sans foot-txt"><tspan class="foot-b">Actual unseen corporate-actions trap (seed 2).</tspan> Tread-Quant solves both this trap and its matched pre-adjusted clean twin cleanly in 7 turns.</text>
+  <text x="1436" y="654" text-anchor="end" class="mono foot-mono">Isolated sandbox &#183; 2-run oracle</text>
+</svg>

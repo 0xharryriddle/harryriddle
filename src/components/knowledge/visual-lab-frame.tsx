@@ -3,53 +3,24 @@
 import { ArrowLeft, Layers, Moon, Sun, Sunset } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useTheme } from '@/components/theme-provider'
 
 export function VisualLabFrame() {
   const searchParams = useSearchParams()
   const { theme, lighting, cycleLighting } = useTheme()
   const iframeRef = useRef<HTMLIFrameElement>(null)
-  const initialThemeRef = useRef(theme)
-
-  const safeSim = useMemo(() => {
-    const raw = searchParams.get('sim')
-    if (!raw || !/^[a-z0-9-]+$/i.test(raw)) return null
-    return raw
-  }, [searchParams])
-
-  const iframeSrc = useMemo(() => {
-    const query = `?theme=${initialThemeRef.current}`
-    const hash = safeSim ? `#sim=${encodeURIComponent(safeSim)}` : ''
-    return `/knowledge-lab/index.html${query}${hash}`
-  }, [safeSim])
+  const sim = searchParams.get('sim')
+  const hash = sim && /^[a-z0-9-]+$/i.test(sim) ? `#sim=${sim}` : ''
 
   const syncTheme = useCallback(() => {
-    const iframe = iframeRef.current
-    if (!iframe) return
-    try {
-      const doc = iframe.contentWindow?.document
-      if (!doc?.documentElement) return
-      const current = doc.documentElement.getAttribute('data-theme')
-      if (current !== theme) {
-        doc.documentElement.setAttribute('data-theme', theme)
-        // Notify simulation canvas views to redraw with matching palette
-        iframe.contentWindow?.dispatchEvent(new HashChangeEvent('hashchange'))
-      }
-    } catch {
-      // Ignore transient iframe load states
-    }
-  }, [theme])
+    const root = iframeRef.current?.contentDocument?.documentElement
+    if (!root) return
+    root.dataset.theme = theme
+    root.dataset.lighting = lighting
+  }, [theme, lighting])
 
-  useEffect(() => {
-    const iframe = iframeRef.current
-    if (!iframe) return
-    syncTheme()
-    iframe.addEventListener('load', syncTheme)
-    return () => {
-      iframe.removeEventListener('load', syncTheme)
-    }
-  }, [syncTheme])
+  useEffect(syncTheme, [syncTheme])
 
   const lightingLabel =
     lighting === 'morning'
@@ -59,12 +30,16 @@ export function VisualLabFrame() {
         : 'Night ink (switch to Morning)'
 
   return (
-    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--bg-canvas)]">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-3 sm:px-5">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--bg-canvas)]"
+    >
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-1 border-b border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-2 sm:px-5">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
             href="/knowledge"
-            className="press-target inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2 py-1 font-mono text-xs text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
+            className="press-target inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-1 font-mono text-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:px-2"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
             <span className="sm:hidden">Vault</span>
@@ -72,11 +47,11 @@ export function VisualLabFrame() {
           </Link>
           <span
             aria-hidden="true"
-            className="hidden h-4 w-px bg-[var(--hairline-strong)] md:inline-block"
+            className="hidden h-5 w-px bg-[var(--hairline-strong)] sm:inline-block"
           />
-          <span className="hidden truncate font-display text-xs font-medium text-[var(--ink-primary)] md:inline">
-            Interactive Visual Lab
-          </span>
+          <h1 className="whitespace-nowrap font-serif text-lg leading-tight text-[var(--ink-primary)] sm:text-xl">
+            <span className="hidden md:inline">Interactive </span>Visual Lab
+          </h1>
         </div>
 
         <nav
@@ -85,11 +60,11 @@ export function VisualLabFrame() {
         >
           <Link
             href="/knowledge/figures"
-            className="press-target inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[var(--hairline)] px-2 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink-primary)] sm:px-2.5"
+            aria-label="SVG gallery"
+            className="press-target inline-flex h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] font-mono text-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:px-2.5"
           >
             <Layers className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-            <span className="sm:hidden">SVGs</span>
-            <span className="hidden sm:inline">22 SVG Gallery</span>
+            <span className="hidden sm:inline">SVG gallery</span>
           </Link>
 
           <button
@@ -97,7 +72,7 @@ export function VisualLabFrame() {
             onClick={cycleLighting}
             aria-label={lightingLabel}
             title={lightingLabel}
-            className="press-target flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--hairline)] text-[var(--ink-secondary)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink-primary)]"
+            className="press-target flex h-11 w-11 items-center justify-center rounded-[6px] text-[var(--accent-primary-text)] hover:bg-[var(--bg-recess)]"
           >
             {lighting === 'morning' ? (
               <Sun className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
@@ -110,7 +85,7 @@ export function VisualLabFrame() {
 
           <Link
             href="/"
-            className="press-target inline-flex h-8 items-center whitespace-nowrap rounded-[6px] border border-[var(--hairline)] px-2 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink-primary)] sm:px-2.5"
+            className="press-target inline-flex h-11 items-center whitespace-nowrap rounded-[6px] px-1 font-mono text-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:px-2.5"
           >
             <span className="sm:hidden">Home</span>
             <span className="hidden sm:inline">Studio Home</span>
@@ -120,10 +95,11 @@ export function VisualLabFrame() {
 
       <iframe
         ref={iframeRef}
-        src={iframeSrc}
+        src={`/knowledge-lab/index.html${hash}`}
+        onLoad={syncTheme}
         title="Harry Learn Everything Interactive Visual Lab"
-        className="w-full flex-1 border-0 bg-[var(--bg-canvas)]"
+        className="min-h-0 w-full flex-1 border-0 bg-[var(--bg-canvas)]"
       />
-    </div>
+    </main>
   )
 }

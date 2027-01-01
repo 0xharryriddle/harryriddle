@@ -1,0 +1,96 @@
+---
+title: "Proving a Consensus Cutover Won't Split-Brain (SAGE + TLA+)"
+publishedAt: '2026-12-15'
+kind: bolt
+interactive: true
+summary: "Separating shadow execution, durable readiness locking, n-f boundary certificates, and two-tier finality for fixed-committee consensus migration — plus an interactive quorum-intersection simulator and explicit artifact boundaries."
+tags: Distributed Systems, BFT, TLA+, Consensus, Rust, Verification
+---
+
+<Callout type="info">
+**Artifact Box — SAGE (Shadow-Anchored Graceful Evolution)**
+
+- **Repository:** [github.com/0xharryriddle/sage](https://github.com/0xharryriddle/sage)
+- **Canonical manuscript:** `docs/paper/SAGE_ThaiCong_IEEE/main.tex` (Elsevier `elsarticle` for *Blockchain: Research and Applications*; `_IEEE` in the folder name is historical)
+- **Workspace tests & verifier:** `cargo test --workspace --no-fail-fast && cargo run -p sage-experiments --bin verify`
+- **Paper rebuild checks:** `python3 -B docs/paper/SAGE_ThaiCong_IEEE/rebuild.py --check-data`
+</Callout>
+
+Swapping the consensus engine underneath a running permissioned blockchain is easy to hand-wave as "just cut over at block `H`." In practice, a naive engine swap conflates four distinct safety obligations: stopping the old engine from finalizing anything past `H`, agreeing on the exact state manifest at `H`, proving local validators durably retired old-generation authorization, and keeping target blocks reversible until the cutover seals. If any two honest subsets disagree on the boundary or overlap inconsistently with Byzantine validators, the chain split-brains across engines.
+
+**SAGE** (*Shadow-Anchored Graceful Evolution*) studies certified migration between deterministic-finality consensus engines for one fixed, identical validator committee with monolithic state. Before claiming anything else, one terminology correction belongs right at the top: **"live migration" does not mean zero pause.** The source engine keeps finalizing during shadow preparation, then enters a deliberate **certification pause** before target authority activates.
+
+![SAGE certified cross-engine boundary architecture](/figures/sage-boundary.svg)
+
+## The six-stage locked-readiness profile
+
+SAGE separates the migration obligations that a naive quorum or binary swap collapses together:
+
+1. **Single-finalizer shadow execution:** the source engine stays the sole finalizer while the target engine re-executes source-finalized blocks without proposing or finalizing.
+2. **Durable readiness lock:** after a stability window, a correct validator locks a single eligible boundary and durably stops old-generation source authorization above it *before* releasing its readiness share.
+3. **Certified boundary (`CutCert`):** an `n - f` `CutCert`, under the admitted source policy `q1 > 2f`, excludes further source finalization. Target authority remains disabled at this stage.
+4. **Manifest and retirement evidence:** an `n - f` `ManifestCert`, a durable local source fence, and a policy-bound `FenceCert` gate target activation. In the locked design, `FenceCert` records manifest-bound retirement rather than serving as an independent source-exclusion necessity.
+5. **Two-tier finality:** target blocks stay provisional until a certified `SealCert`. A certified abort before the deadline returns to the boundary anchor under a fresh source generation; reaching the deadline alone does *not* seal the cutover.
+6. **Fail-closed progress:** incompatible candidates or insufficient eligible signers leave migration pending. Automatic close-and-retry is outside the current design.
+
+## The quorum bound (and what it does not claim)
+
+For arbitrary-subset boundary certificates, ensuring that any two certificates share at least one *correct* signer while remaining available with up to `f` Byzantine validators requires:
+
+`(n + f) / 2 < q <= n - f`
+
+SAGE chooses `q = n - f` — the **largest available threshold**, not the only safe threshold. This applies established Byzantine-quorum intersection to migration authority; the paper does *not* claim new quorum arithmetic, nor does it claim that `2f + 1` is unsafe in every BFT protocol.
+
+Test how `n`, `f`, and `q` interact below — especially what breaks when `q` falls below the strict intersection floor or exceeds `n - f`:
+
+<QuorumCutoverLab />
+
+## Artifact boundaries: what exists vs. what is not established
+
+Research repositories get overread when readers mistake bounded models or partial testbeds for production guarantees. Below is the exact scope split from `sage/README.md`:
+
+| Surface | Included scope | What it does **not** establish |
+|---|---|---|
+| **Rust workspace** | Data model, manifest/consensus/controller crates (`sage-core`, `sage-manifest`, `sage-consensus`, `sage-controller`, `sage-sim`, `sage-stats`, `sage-experiments`, `sage-store`, `sage-network`, `sage-node`), deterministic simulator, in-memory storage/network abstractions, partial local process runtime | Complete production handoff or deployment readiness |
+| **Formal models** | Bounded TLA+/TLC design abstractions with falsifying controls for boundary decisions, manifest agreement, fence ordering, rollback, readiness locking, and selected committee layouts | General theorem, model-to-code refinement, or runtime authority |
+| **Simulator** | Deterministic event-time controls, parameter sensitivity, and artifact generation | Client-visible downtime or full network-path performance |
+| **Multi-process testbed** | Constructed loopback TCP controls for a partial PoA-to-HotStuff path | Complete committee-wide manifest/fence/abort/seal execution, authenticated placement, or physical geo-WAN evidence |
+| **Paper rebuild** | Hash-checks retained inputs and regenerates presentation tables, figures, and PDF products | Historical experiment rerun, missing trial recovery, submission approval, or runtime authorization |
+
+Specifically, the implemented local process path is a `CutCert`-gated subset with a crash-only source profile. Committee-wide manifest gossip, fence-certificate transport, terminal-certificate dissemination, certified abort and seal, and persistent Rule 1 enforcement through the full handoff remain open engineering work.
+
+## Reproducibility and hash-pinned paper checks
+
+Running `cargo run -p sage-experiments --bin verify` loads checked-in configs (no `--config` flag) and verifies configuration loading, deterministic simulator smokes, selected invariants, schema constants, and headers of raw CSVs present in the checkout. A passing `verify` run does *not* validate retained CSV rows, the full network protocol, or paper submission readiness.
+
+For the manuscript itself, three paper-specific inputs live under `results/raw/paper/SAGE_ThaiCong_IEEE/` (leaving legacy CSVs untouched):
+
+```bash
+python3 -B docs/paper/SAGE_ThaiCong_IEEE/rebuild.py --check-data
+python3 -B docs/paper/SAGE_ThaiCong_IEEE/rebuild.py \
+  --verify-rebuild --work-root /tmp/sage-paper-build
+```
+
+The first command verifies `8` SHA-256-pinned CSV inputs and `2` pinned notes. The second performs two isolated builds, runs the staged manuscript gates, and compares `22` presentation products byte-for-byte. Neither command reruns historical campaigns or changes protocol authority.
+
+## Evaluation boundaries and known gaps
+
+<Callout type="warning">
+**Warnings to read before citing any simulator chart:**
+
+- **RQ1 is a partial-path simulator study:** the retained RQ1 cost comparison uses an inadmissible source policy and unequal target quorums. Its finalization gaps measure simulator event time, *not* complete certification cost or client-visible downtime.
+- **`CoxStyle` is an internal control arm:** it is not an implementation or benchmark of Cox's checkpoint/recovery protocol. No external switching system has been executed in the shared harness.
+- **Process and endpoint limits:** loopback controls separate unsafe-threshold conflicts from gate authorization on constructed schedules without executing the full source-retirement adversary or authenticating physical machine placement/impairment.
+</Callout>
+
+Explicit open gaps remaining in the repository:
+
+- No complete networked manifest/fence/activation/abort/seal campaign.
+- No admitted, quorum-matched full-handoff RQ1 with client-completed throughput and interruption measurements.
+- No common-harness execution of an artifact-backed contemporary switching system or Fabric-style maintenance transition.
+- No implementation refinement proof from the bounded TLA+ models to Rust.
+- No safe close-and-retry protocol for incompatible candidate locks.
+- No joint committee/engine migration, sharded state, probabilistic-finality source, or automatic compensation for discarded provisional effects.
+- Candidate Retry implementation authority remains separately exact-byte governed and is not granted by ordinary repository checks.
+
+SAGE is a conditional protocol design and bounded verification artifact — useful precisely because its safety argument, assumptions, and missing pieces are laid out cleanly where a reviewer can falsify them. For the same boundary-first discipline applied to quantitative backtesting and LLM post-training, see [Fifteen Ways a Backtest Lies (and How VietQuant Catches Them)](/blog/fifteen-ways-a-backtest-lies-vietquant) and [A Chronicle of Post-Training a Quant Coding Agent (Tread-Quant)](/blog/chronicle-post-training-tread-quant).

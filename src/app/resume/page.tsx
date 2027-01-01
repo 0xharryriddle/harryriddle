@@ -64,7 +64,7 @@ export default function ResumePage() {
           strokeWidth={1.5}
           aria-hidden="true"
         />
-        <h2 className="font-medium text-[var(--ink-primary)]">PDF edition</h2>
+        <h2 className="font-serif text-2xl font-medium text-[var(--ink-primary)]">PDF edition</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--ink-secondary)]">
           A formatted CV export will be posted once current manuscripts and system links stabilize.
         </p>

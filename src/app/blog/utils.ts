@@ -5,12 +5,16 @@ import { getBlogPostsFromNotion } from '@/lib/notion'
 
 export { formatDate } from '@/lib/utils'
 
+export type BlogPostKind = 'bolt' | 'flower'
+
 type Metadata = {
   title: string
   publishedAt: string
   summary: string
   image?: string
   tags?: string[]
+  kind?: BlogPostKind
+  interactive?: boolean
 }
 
 export interface UnifiedBlogPost {
@@ -20,15 +24,79 @@ export interface UnifiedBlogPost {
   summary: string
   tags: string[]
   image?: string
+  kind: BlogPostKind
+  interactive: boolean
   content: string
   readingTime: number
   source: 'local' | 'notion'
+}
+
+const INTERACTIVE_COMPONENT_RE =
+  /<(PassReliabilityPlayground|LookaheadTrapPlayground|QuorumCutoverLab)\b/
+
+function detectInteractiveComponent(content: string): boolean {
+  return INTERACTIVE_COMPONENT_RE.test(content)
+}
+
+export interface BlogTocItem {
+  id: string
+  text: string
+  level: 2 | 3
+}
+
+export function slugifyHeading(str: string): string {
+  return str
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/&/g, '-and-')
+    .replace(/[^\w-]+/g, '')
+    .replace(/--+/g, '-')
+}
+
+function stripInlineMarkdown(raw: string): string {
+  return raw
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/(\*\*|__|\*|_)(.*?)\1/g, '$2')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function extractBlogToc(content: string): BlogTocItem[] {
+  const toc: BlogTocItem[] = []
+  const lines = content.split('\n')
+  let inFence = false
+
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (/^(```|~~~)/.test(trimmed)) {
+      inFence = !inFence
+      continue
+    }
+    if (inFence) continue
+
+    const match = /^(#{2,3})\s+(.+?)\s*#*$/.exec(trimmed)
+    if (!match) continue
+
+    const level = match[1].length as 2 | 3
+    const text = stripInlineMarkdown(match[2])
+    const id = slugifyHeading(text)
+    if (text && id) {
+      toc.push({ id, text, level })
+    }
+  }
+
+  return toc
 }
 
 export function estimateReadingTime(content: string): number {
   const plainText = content
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`[^`]*`/g, ' ')
+    .replace(/<[A-Z][A-Za-z0-9]*\b[^>]*\/>/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[#>*_~|-]/g, ' ')
@@ -62,6 +130,12 @@ function parseFrontmatter(fileContent: string) {
         .split(',')
         .map((t) => t.trim().replace(/^['"]|['"]$/g, ''))
         .filter(Boolean)
+    } else if (key === 'kind') {
+      if (value === 'bolt' || value === 'flower') {
+        metadata.kind = value
+      }
+    } else if (key === 'interactive') {
+      metadata.interactive = value === 'true'
     } else if (key === 'title' || key === 'publishedAt' || key === 'summary' || key === 'image') {
       metadata[key] = value
     }
@@ -74,6 +148,8 @@ function parseFrontmatter(fileContent: string) {
       summary: metadata.summary ?? '',
       image: metadata.image,
       tags: metadata.tags ?? [],
+      kind: metadata.kind ?? 'bolt',
+      interactive: Boolean(metadata.interactive) || detectInteractiveComponent(content),
     } as Metadata,
     content,
   }
@@ -115,6 +191,8 @@ export async function getAllBlogPosts(): Promise<UnifiedBlogPost[]> {
     summary: post.metadata.summary,
     tags: post.metadata.tags ?? [],
     image: post.metadata.image,
+    kind: post.metadata.kind ?? 'bolt',
+    interactive: Boolean(post.metadata.interactive) || detectInteractiveComponent(post.content),
     content: post.content,
     readingTime: estimateReadingTime(post.content),
     source: 'local',
@@ -134,6 +212,8 @@ export async function getAllBlogPosts(): Promise<UnifiedBlogPost[]> {
         summary: post.summary,
         tags: post.tags ?? [],
         image: post.image,
+        kind: 'bolt',
+        interactive: detectInteractiveComponent(normalizedContent),
         content: normalizedContent,
         readingTime: estimateReadingTime(normalizedContent),
         source: 'notion',

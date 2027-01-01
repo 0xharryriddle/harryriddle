@@ -46,47 +46,33 @@ export const CanvasEdges = memo(function CanvasEdges({
   worldRef,
   edges,
   nodeCoords,
-  positionsKey,
 }: {
   worldRef: React.RefObject<HTMLDivElement | null>
   edges: CanvasEdgeData[]
   nodeCoords: Record<string, { x: number; y: number }>
-  positionsKey: string
 }) {
-  const [rects, setRects] = useState<Record<string, Rect>>({})
-
+  const [sizes, setSizes] = useState<Record<string, { w: number; h: number }>>({})
+  // Only membership changes require a new observer; dragging only changes the coordinates.
+  const endpoints = edges.map((edge) => edge.fromNode + '|' + edge.toNode).join('|')
   useEffect(() => {
-    void positionsKey
     const root = worldRef.current
-    if (!root || edges.length === 0) return
-
-    const measure = () => {
-      const ids = new Set(edges.flatMap((e) => [e.fromNode, e.toNode]))
-      const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-node-id]'))
-      const next: Record<string, Rect> = {}
-      for (const el of nodes) {
-        const id = el.dataset.nodeId
-        if (!id || !ids.has(id)) continue
-        const coord = nodeCoords[id]
-        next[id] = {
-          x: coord ? coord.x : 0,
-          y: coord ? coord.y : 0,
-          w: el.offsetWidth,
-          h: el.offsetHeight,
+    if (!root || !endpoints) return
+    const ids = new Set(endpoints.split('|'))
+    const ro = new ResizeObserver((entries) => {
+      setSizes((prev) => {
+        const next = { ...prev }
+        for (const entry of entries) {
+          const id = (entry.target as HTMLElement).dataset.nodeId
+          if (id) next[id] = { w: entry.contentRect.width, h: entry.contentRect.height }
         }
-      }
-      setRects(next)
-    }
-
-    const frame = window.requestAnimationFrame(measure)
-    const ro = new ResizeObserver(measure)
-    const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-node-id]'))
-    for (const el of nodes) ro.observe(el)
-    return () => {
-      window.cancelAnimationFrame(frame)
-      ro.disconnect()
-    }
-  }, [worldRef, edges, nodeCoords, positionsKey])
+        return next
+      })
+    })
+    root.querySelectorAll<HTMLElement>('[data-node-id]').forEach((el) => {
+      if (el.dataset.nodeId && ids.has(el.dataset.nodeId)) ro.observe(el)
+    })
+    return () => ro.disconnect()
+  }, [worldRef, endpoints])
 
   if (edges.length === 0) return null
 
@@ -99,9 +85,9 @@ export const CanvasEdges = memo(function CanvasEdges({
       style={{ zIndex: 0 }}
     >
       {edges.map((edge) => {
-        const from = rects[edge.fromNode]
-        const to = rects[edge.toNode]
-        if (!from || !to) return null
+        if (!sizes[edge.fromNode] || !sizes[edge.toNode]) return null
+        const from = { ...nodeCoords[edge.fromNode], ...sizes[edge.fromNode] }
+        const to = { ...nodeCoords[edge.toNode], ...sizes[edge.toNode] }
 
         const dx = to.x + to.w / 2 - (from.x + from.w / 2)
         const dy = to.y + to.h / 2 - (from.y + from.h / 2)

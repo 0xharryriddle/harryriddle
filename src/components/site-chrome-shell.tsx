@@ -13,6 +13,7 @@ const FULL_CANVAS_ROUTES = new Set([
   '/story',
   '/research',
   '/knowledge/lab',
+  '/knowledge/graph',
 ])
 
 export function SiteChromeShell({ children }: { children: React.ReactNode }) {
@@ -27,7 +28,9 @@ export function SiteChromeShell({ children }: { children: React.ReactNode }) {
     <>
       <SaigonAtmosphere />
       <Navbar />
-      <main className="relative z-10 flex-1 overflow-x-clip">{children}</main>
+      <main id="main-content" tabIndex={-1} className="relative z-10 min-w-0 flex-1 overflow-x-clip">
+        {children}
+      </main>
       <Footer />
     </>
   )

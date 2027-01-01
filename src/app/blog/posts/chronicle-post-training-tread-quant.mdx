@@ -1,0 +1,116 @@
+---
+title: "A Chronicle of Post-Training a Quant Coding Agent (Tread-Quant)"
+publishedAt: '2026-12-27'
+kind: bolt
+summary: "Why 2-epoch LoRA SFT on 744 verified traces collapsed out-of-distribution (10.4% to 3.3%), and how 12 steps of pure online GRPO against a dual-run counterfactual oracle reached 22.2% on unseen leakage traps in 3.2 H200 GPU-hours."
+tags: Post-Training, GRPO, Quantitative Finance, AI Agents, Verification
+---
+
+<Callout type="info">
+**Artifact Box — Tread-Quant (`openai/gpt-oss-20b`, Apache-2.0)**
+
+- **Interactive writeup & sandbox replays:** [static.hf.space/writeup.html](https://0xharryriddle-tread-quant-ft-gpt-oss.static.hf.space/writeup.html)
+- **Weights:** [huggingface.co/0xharryriddle/tread-quant-gpt-oss-20b-grpo-v2](https://huggingface.co/0xharryriddle/tread-quant-gpt-oss-20b-grpo-v2)
+- **Dataset, RL prompts, sealed receipts & trajectories:** [huggingface.co/datasets/0xharryriddle/tread-quant-data](https://huggingface.co/datasets/0xharryriddle/tread-quant-data)
+- **Halo 1.3.0 code & offline scorer:** [github.com/0xharryriddle/halo/tree/work](https://github.com/0xharryriddle/halo/tree/work)
+- **CPU reproduction (no GPU or API keys):** `python -m tread_quant.selfcheck --split train --family signal-timing --indices 0 --backend bwrap`
+</Callout>
+
+Most quantitative backtest bugs never throw an exception. A script runs cleanly, exits with status `0`, and prints an attractive Sharpe ratio while quietly pulling future information backward with `.shift(-1)`, joining unadjusted split or dividend closes, fitting a scaler over the holdout window, or filtering a stock universe by future survivors. Ordinary unit tests stay green because the output types and shapes are valid.
+
+For the White Circle Halo Competition 2026, I post-trained OpenAI's `openai/gpt-oss-20b` to inspect messy strategy workspaces, locate look-ahead leakage, and emit patched code that survives causal verification. The first recipe we tried — the textbook supervised warm-start — looked strong on training-like problems and collapsed on unseen bug families. Throwing SFT out completely and training pure online GRPO directly from BF16 base weights fixed both generalization and general tool-use stability.
+
+## 1. The naive failure and the dual-run counterfactual oracle
+
+If you grade an agent with prose checklists or another language model, you mostly measure whether the generated patch *reads* like careful finance code. Instead, every submitted `solution.py` in Tread-Quant is executed twice inside network-isolated Modal gVisor sandboxes:
+
+- **Run A** executes the strategy on real market history up to a cutoff date.
+- **Run B** keeps every row before the cutoff identical and scrambles all prices and events after the cutoff.
+
+A causal strategy produces identical pre-cutoff signals and metrics across Run A and Run B. Any line that peeks past the cutoff — a backward fill, a negative shift, full-sample normalization, or an unadjusted corporate action — causes the two runs to diverge, and reward drops to `0`.
+
+Every buggy trap workspace is paired with a matched **clean twin** containing no leakage bug. Without clean twins, an agent can cheat a strict detector by defensively rewriting or gutting every strategy it sees.
+
+![Counterfactual before and after trace comparison](/blog/tread-quant/F0b-counterfactual-before-after.svg)
+
+In Case 1 (`tq-629037a8a881b330`), the BF16 base model skips inspecting the workspace files and writes a naive close-to-close backtest that fails future perturbation. Tread-Quant reads the data first, checks price continuity across ex-dates, passes all `8` counterfactual probes in `7` turns (matching the true Sharpe of `0.4483`), and clears both White Circle trajectory guardrails.
+
+## 2. Dead end: why 2-epoch LoRA SFT collapsed out-of-distribution
+
+Our first run followed the standard supervised warm-start playbook: `744` verified teacher trajectories, `2` epochs of LoRA SFT. On familiar in-distribution tasks it hit `93.4%`. On unseen bug families (`final` split), accuracy dropped from `10.4%` raw base down to `3.3%` (`9/270`).
+
+The transcripts explained the collapse without guesswork:
+
+| Metric | SFT (2 epochs, 744 traces) | Raw base | Online GRPO (12 steps) |
+|---|---:|---:|---:|
+| Unseen families (`final` split) | `3.3%` (`9/270`) | `10.4%` | — |
+| Submitted with no file read/list | `257/270` episodes | — | — |
+| `read_file` calls per episode | `0.02` | — | `1.16` |
+| Read/list calls per episode | `0.05` | `2.43` | — |
+| Pass rate given a final answer | — | `48.8%` (`41.9%` BF16) | `57.7%` |
+| `general:locked` tool calling vs. base | `-18.75 pp` | baseline | `+2.08 pp` |
+| `general:locked` macro vs. base | `-3.65 pp` | baseline | `+1.04 pp` |
+
+*(Cells marked `—` were not reported in the same split in our experiment summary; `final` and `fresh` figures are kept separated below.)*
+
+SFT had memorized surface patch templates and learned to emit code immediately on turn one without inspecting the workspace. That shortcut worked on familiar training prompts, broke catastrophically when a novel leakage pattern appeared, and caused protocol failures across general tool-calling checks.
+
+## 3. Pure online GRPO directly from BF16 base weights
+
+We deleted SFT and teacher traces entirely and trained directly from BF16 base weights using online environmental GRPO in Halo 1.3.0:
+
+- **Training data:** `320` first-party prompt rows spanning `4` training families (`signal-timing`, `universe-construction`, `survivorship`, `holdout-selection`), strictly disjoint from the `3` held-out test families.
+- **Optimization budget:** `12` online GRPO steps (`4 groups x 8 rollouts` per step) on Hugging Face NVIDIA H200 GPUs with vLLM online rollouts and live Modal sandboxes (`3.2` H200 GPU-hours).
+- **MoE stability controls:** rollout routing replay, balanced token mass, a `0.2` reward-std floor, and degenerate-group filtering.
+
+![SFT collapse versus online GRPO Pareto frontier](/blog/tread-quant/F2-rls-razor-pareto.svg)
+
+Rather than stopping file inspection, online RL preserved exploratory behavior: `1.16` `read_file` calls per episode, `65.2%` of episodes inspecting before writing, and a `57.7%` pass rate given a final answer (up from `48.8%` raw and `41.9%` BF16).
+
+## 4. Sealed evaluation across 4,056 runs
+
+Before opening the `fresh` split, we hash-pinned checkpoint 12. The sealed suite comprised `306` brand-new financial tasks generated under a fresh secret salt across `3` deterministic per-request seeds, plus `192` general capability checks (`4,056` sealed runs total, `0` infrastructure failures).
+
+![Held-out unseen family accuracy across 4,056 sealed runs](/blog/tread-quant/F1-v2-primary-heldout.svg)
+
+- **Unseen bug families (`eval-out` traps, 3 held-out families):** `22.2%` (`60/270`), compared to `14.4%` raw MXFP4 (`+7.78 pp`, 95% CI `[+2.96, +12.59]`), `11.5%` BF16 base (`+10.74 pp`), and `8.5%` prompted base (`+13.70 pp`).
+- **Family transfer (vs. raw base):** `corporate-actions` rose from `10.0%` to `22.2%` (`+12.2 pp`), and `purged-cross-validation` rose from `33.3%` (`23.3%` BF16) to `44.4%`.
+- **Clean twins:** `22.2%` (`102/459`) versus `18.5%` raw (`+3.70 pp`) and `19.8%` BF16 (`+2.40 pp`), confirming the agent does not indiscriminately damage leak-free workspaces.
+- **General retention (`general:locked`, 192 checks):** PASS with `+1.04 pp` macro, `+2.08 pp` tool calling, and `0` critical protocol errors.
+- **Reference context (`final`, seed 0):** the 20B online-RL checkpoint passes `DeepSeek-V4.1-Flash` (`17.8%`) and approaches 6x larger `gpt-oss-120b` (`25.6%`). Hosted frontier baselines (`gpt-6.2-sol`, `claude-sonnet-5.5`) were tracked for external reference only.
+
+## 5. A second negative result: why behavioral RL stayed out of the final release
+
+Manual audit of passing trajectories revealed a gap that a final-answer oracle cannot see: an agent can skip reading part of the workspace or make claims in its final summary that disagree with tool output, yet still stumble onto code that clears the counterfactual check.
+
+We authored two full-trace process policies on White Circle targeting skipped file reads before writing and unverified or contradicted final claims:
+
+- **Pre-eval calibration:** `28/28` passed on `28` pre-eval runs (`25` dev, `3` train; `0` overlap with `fresh`, `final`, or `general:locked`).
+- **Baseline audit:** pure online RL had already lowered skipped file reads from `58.3%` (SFT) to `33.3%`, and overall behavioral flags from `60.4%` to `34.4%`.
+- **8-step behavioral online GRPO ablation:** weight `0.15`, placed outside degenerate-group filtering so failing rollouts are never rewarded. Across all phases, White Circle logged `4,246` live RL events (`$10.62`) and `8,880` v2 full-trace events (`$23.03` total).
+
+Behavioral RL cut skipped-inspection shortcuts in half (`33.3%` to `16.7%`), lifted inspect-before-write to `81.9%`, and cut overall flags from `34.4%` to `18.8%` while keeping macro (`+0.00 pp`) and tool calling (`+0.00 pp`) flat.
+
+We **rejected** that checkpoint for shipping anyway. It recorded `1` critical error on `general:locked` (compared to `2` on the BF16 base), violating our strict zero-critical gate. The locked 12-step pure-GRPO checkpoint (`0` critical errors) shipped instead, while the full behavioral RL config and audit logs were published alongside it so the trade-off stays inspectable.
+
+## 6. Compute ledger and explicit scope limits
+
+| Item | Reported figure |
+|---|---|
+| Shipped 12-step pure online GRPO | `3.2` H200 GPU-hours |
+| Full stack reproducibility (12-step + 8-step behavioral ablation + 4,056 sealed eval runs) | `6.8` H200 GPU-hours |
+| Out-of-pocket GPU spend | `$0` (inside competition partner grants) |
+| White Circle live RL telemetry | `4,246` events (`$10.62`) |
+| White Circle v2 full-trace total (all phases) | `8,880` events (`$23.03`) |
+| Release license | Apache-2.0 |
+
+<Callout type="warning">
+**What this experiment does *not* prove:**
+
+- These metrics evaluate research correctness on **synthetic** look-ahead leakage traps, never live trading profitability or alpha.
+- Even after RL, the shipped checkpoint still misses `77.8%` (`210/270`) of unseen `eval-out` traps. Counterfactual execution checks improve causal discipline without solving general quant coding.
+- The `SFT` collapse is a result on `2` epochs of LoRA over `744` teacher traces for `openai/gpt-oss-20b`; different trace diversity, KL regularization, or base models can behave differently.
+- Process-reward shaping improved inspection rates cleanly, yet the `8`-step behavioral checkpoint was disqualified by a single critical protocol error under our release gate.
+</Callout>
+
+Next time someone proposes fixing an agent's reasoning defects by collecting a few hundred polished traces and running SFT, check the tool-call histogram before celebrating the in-distribution score. For our sibling deterministic verification benchmark on financial engines, read [Fifteen Ways a Backtest Lies (and How VietQuant Catches Them)](/blog/fifteen-ways-a-backtest-lies-vietquant).

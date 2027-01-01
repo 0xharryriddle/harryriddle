@@ -12,15 +12,21 @@ export default function NotFound() {
           Page not found
         </h1>
         <p className="mt-4 text-sm leading-6 text-[var(--ink-secondary)]">
-          The requested path does not exist or has moved. Return to the main builder edition or
-          inspect the academic index.
+          The requested path does not exist or has moved. Return to the studio, inspect a public
+          system, or read the academic profile.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
             className="press-target inline-flex h-10 items-center rounded-[2px] bg-[var(--ink-primary)] px-4 text-sm font-medium text-[var(--bg-canvas)] hover:opacity-90"
           >
-            Builder home
+            Studio home
+          </Link>
+          <Link
+            href="/projects"
+            className="press-target inline-flex h-10 items-center rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+          >
+            Systems catalog
           </Link>
           <Link
             href="/academic"

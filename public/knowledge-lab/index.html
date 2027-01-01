@@ -3,40 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harry Learn Everything — Interactive Visual Lab (32 Offline Simulations)</title>
+  <title>Harry Learn Everything — Interactive Visual Lab (36 Offline Simulations)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script>(function(){try{var p=new URLSearchParams(window.location.search);var q=p.get("theme");var t=(q==="light"||q==="dark")?q:localStorage.getItem("ntc-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
+    <dialog id="sim-drawer" aria-labelledby="sidebar-title"></dialog>
+    <aside class="sidebar" id="sidebar" aria-labelledby="sidebar-title">
       <div class="brand">
         <div class="brand-badge">HLE</div>
         <div>
-          <div class="brand-title">Visual &amp; Sim Lab</div>
-          <div class="brand-sub">32 offline synthetic labs · Zero CDN</div>
+          <div class="brand-title" id="sidebar-title">Mô phỏng</div>
+          <div class="brand-sub" id="sim-count-label" role="status"></div>
         </div>
+        <button class="btn mobile-only" id="menu-close" type="button">Đóng</button>
       </div>
 
       <div class="search-wrap">
-        <input id="sim-search" type="search" placeholder="Tìm bài học / mô phỏng (vd: 221, roofline, raft)..." aria-label="Search simulations" />
+        <input id="sim-search" type="search" placeholder="Tìm bài học hoặc mô phỏng" aria-label="Tìm mô phỏng" />
       </div>
 
       <div class="track-pills" id="track-pills"></div>
       <nav class="sim-list" id="sim-list" aria-label="Simulation list"></nav>
     </aside>
 
-    <main class="main-pane">
+    <main class="main-pane" id="main-content" tabindex="-1">
       <header class="topbar">
-        <button class="btn icon-btn mobile-only" id="menu-toggle" aria-label="Toggle sidebar">☰</button>
+        <button class="btn mobile-only" id="menu-toggle" type="button" aria-controls="sim-drawer" aria-haspopup="dialog" aria-expanded="false">Mô phỏng</button>
         <div class="topbar-title">
           <span class="pill" id="active-track-pill">Track 3</span>
-          <h1 id="active-title">Loading…</h1>
+          <h1 id="active-title" tabindex="-1">Loading…</h1>
         </div>
         <div class="topbar-actions">
-          <a class="btn ghost" href="/knowledge/figures" target="_top">Thư viện 22 SVG</a>
-          <a class="btn ghost" id="note-link" href="/knowledge" target="_top">Mở bài học (.md)</a>
-          <button class="btn ghost" id="theme-toggle" title="Toggle Dark/Light Theme">☀ / ☾</button>
+          <a class="btn ghost" id="gallery-link" href="/knowledge/figures" target="_top">Thư viện SVG</a>
+          <a class="btn ghost" id="note-link" href="/knowledge" target="_top">Mở bài học</a>
+          <button class="btn ghost" id="theme-toggle" type="button" aria-label="Đổi giao diện sáng hoặc tối">Sáng / Tối</button>
         </div>
       </header>
 
@@ -52,17 +54,17 @@
 
         <aside class="side-panels">
           <div class="card">
-            <h3>Điều khiển tham số</h3>
+            <h2>Điều khiển tham số</h2>
             <div id="sim-controls" class="controls-stack"></div>
           </div>
 
           <div class="card">
-            <h3>Số liệu trực tiếp</h3>
+            <h2>Số liệu trực tiếp</h2>
             <div id="sim-metrics" class="metrics-grid"></div>
           </div>
 
           <div class="card callout-card">
-            <h3>Giả định ẩn &amp; Lỗi E1–E5</h3>
+            <h2>Giả định ẩn &amp; Lỗi E1–E5</h2>
             <p id="sim-assumption"></p>
           </div>
         </aside>
@@ -70,7 +72,6 @@
 
       <footer class="lab-footer">
         <span>Harry Learn Everything · 5-Layer Learning OS (Dual Coding + Interactive Check)</span>
-        <span id="sim-count-label">32 / 32 simulations loaded</span>
       </footer>
     </main>
   </div>
@@ -80,6 +81,8 @@
   <script src="./sims-track2.js"></script>
   <script src="./sims-track4.js"></script>
   <script src="./sims-track1-5-6.js"></script>
+  <script src="./sims-rl-envs.js"></script>
+  <script src="./sims-quant-mastery.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -1,35 +1,73 @@
 'use client'
 
-import { Menu, Moon, Search, Sun, X } from 'lucide-react'
+import { Menu, Moon, Search, Sun, Sunset, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '@/components/theme-provider'
 
 const secondaryLinks = [
   { href: '/knowledge', label: 'Knowledge' },
   { href: '/garden', label: 'Garden' },
   { href: '/projects', label: 'Systems' },
-  { href: '/blog', label: 'Blogs' },
+  { href: '/blog', label: 'Writing' },
 ]
 
 const mobileMenuLinks = [
   { href: '/', label: 'Home' },
   { href: '/systems', label: 'Builder' },
   { href: '/academic', label: 'Academic' },
-  { href: '/knowledge', label: 'Knowledge' },
-  { href: '/garden', label: 'Garden' },
+  ...secondaryLinks,
   { href: '/story', label: 'Story' },
-  { href: '/projects', label: 'Systems' },
-  { href: '/blog', label: 'Blogs' },
+  { href: '/community', label: 'Community' },
   { href: '/experience', label: 'Experience' },
   { href: '/about', label: 'About' },
+  { href: '/resume', label: 'CV' },
 ]
 
 export function Navbar() {
   const pathname = usePathname()
-  const { toggleTheme, setPaletteOpen } = useTheme()
+  const { lighting, cycleLighting, setPaletteOpen } = useTheme()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const header = useRef<HTMLElement>(null)
+  const menuTrigger = useRef<HTMLButtonElement>(null)
+  const LightingIcon = lighting === 'morning' ? Sun : lighting === 'golden' ? Sunset : Moon
+  const lightingLabel =
+    lighting === 'morning'
+      ? 'Morning paper (switch to Golden)'
+      : lighting === 'golden'
+        ? 'Golden paper (switch to Night)'
+        : 'Night ink (switch to Morning)'
+
+  useEffect(() => {
+    if (!mobileOpen) return
+
+    function dismissOutside(event: PointerEvent | FocusEvent) {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) {
+        setMobileOpen(false)
+      }
+    }
+
+    function handleMenuKey(event: KeyboardEvent) {
+      const paletteShortcut =
+        event.key === '/' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')
+      const fromMenu = event.target instanceof Element && event.target.closest('#mobile-navigation')
+      if (event.key !== 'Escape' && !(paletteShortcut && fromMenu)) return
+
+      // Give the palette a visible opener before its window keydown handler runs.
+      menuTrigger.current?.focus({ preventScroll: true })
+      setMobileOpen(false)
+    }
+
+    document.addEventListener('pointerdown', dismissOutside)
+    document.addEventListener('focusin', dismissOutside)
+    document.addEventListener('keydown', handleMenuKey)
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside)
+      document.removeEventListener('focusin', dismissOutside)
+      document.removeEventListener('keydown', handleMenuKey)
+    }
+  }, [mobileOpen])
 
   const isBuilder = pathname === '/' || pathname.startsWith('/systems')
   const isAcademic = pathname.startsWith('/academic') || pathname.startsWith('/research')
@@ -45,7 +83,7 @@ export function Navbar() {
   }
 
   return (
-    <header className="site-chrome sticky top-0 z-50 border-b border-[var(--hairline)]">
+    <header ref={header} className="site-chrome sticky top-0 z-50 border-b border-[var(--hairline)]">
       <nav
         aria-label="Primary navigation"
         className="mx-auto flex h-[68px] max-w-[1160px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-10"
@@ -53,7 +91,7 @@ export function Navbar() {
         <Link
           href="/"
           aria-label="Nguyen Thai Cong — Home"
-          className="flex shrink-0 items-center gap-2.5 text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-primary-text)]"
+          className="flex min-h-11 shrink-0 items-center gap-2.5 text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-primary-text)]"
         >
           <svg
             viewBox="0 0 88 32"
@@ -72,24 +110,24 @@ export function Navbar() {
             <path fill="currentColor" d="M 58 9 H 68 V 11.3 H 60.4 V 20.7 H 68 V 23 H 58 Z" />
             <rect x="75" y="7" width="4" height="4" fill="var(--accent-primary)" />
           </svg>
-          <span className="hidden font-display text-sm font-medium tracking-[-0.01em] lg:inline">
+          <span className="font-editorial hidden text-lg font-medium tracking-[-0.01em] xl:inline">
             Nguyen Thai Cong
           </span>
         </Link>
 
         {/* Smooth Dual-Edition Pill Switcher — Sole pill focal anchor in chrome */}
-        <div className="relative inline-grid h-8 shrink-0 grid-cols-2 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-recess)] p-0.5 sm:h-9">
+        <div className="relative hidden shrink-0 grid-cols-2 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-recess)] p-0.5 sm:inline-grid">
           <Link
             href="/systems"
             aria-current={activeEdition === 'builder' ? 'page' : undefined}
-            className="press-target relative z-10 flex h-full items-center justify-center whitespace-nowrap px-3.5 text-xs font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)] sm:px-5"
+            className="press-target relative z-10 flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
           >
             Builder
           </Link>
           <Link
             href="/academic"
             aria-current={activeEdition === 'academic' ? 'page' : undefined}
-            className="press-target relative z-10 flex h-full items-center justify-center whitespace-nowrap px-3.5 text-xs font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)] sm:px-5"
+            className="press-target relative z-10 flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
           >
             Academic
           </Link>
@@ -97,7 +135,7 @@ export function Navbar() {
           {activeEdition !== null && (
             <div
               aria-hidden="true"
-              className="mode-switch-active pointer-events-none absolute inset-0.5 z-20 grid grid-cols-2 items-center rounded-full bg-[#1C4478] font-medium text-[#FDFCF9] dark:bg-[var(--accent-primary)] dark:text-[#070B11]"
+              className="mode-switch-active pointer-events-none absolute inset-0.5 z-20 grid grid-cols-2 items-center rounded-full bg-[var(--accent-primary)] font-medium text-[var(--accent-primary-ink)]"
               style={{
                 clipPath:
                   activeEdition === 'academic'
@@ -105,10 +143,10 @@ export function Navbar() {
                     : 'inset(0 50% 0 0 round 9999px)',
               }}
             >
-              <span className="flex h-full items-center justify-center whitespace-nowrap px-3.5 text-xs sm:px-5">
+              <span className="flex h-full items-center justify-center whitespace-nowrap px-5 text-sm">
                 Builder
               </span>
-              <span className="flex h-full items-center justify-center whitespace-nowrap px-3.5 text-xs sm:px-5">
+              <span className="flex h-full items-center justify-center whitespace-nowrap px-5 text-sm">
                 Academic
               </span>
             </div>
@@ -116,7 +154,7 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-1.5">
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {secondaryLinks.map((item) => {
               const active = isLinkActive(item.href)
               return (
@@ -124,7 +162,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors ${
                     active
                       ? 'font-medium text-[var(--accent-primary-text)]'
                       : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]'
@@ -138,14 +176,19 @@ export function Navbar() {
 
           <span
             aria-hidden="true"
-            className="mx-1 hidden h-4 w-px bg-[var(--hairline)] md:inline-block"
+            className="mx-1 hidden h-4 w-px bg-[var(--hairline)] lg:inline-block"
           />
 
           <button
             type="button"
-            onClick={() => setPaletteOpen(true)}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true })
+              setMobileOpen(false)
+              setPaletteOpen(true)
+            }}
             aria-label="Open command search"
-            className="press-target inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-full text-xs text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] sm:w-auto sm:px-2.5"
+            aria-haspopup="dialog"
+            className="press-target inline-flex h-11 w-11 items-center justify-center gap-1.5 rounded-full text-xs text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] sm:w-auto sm:px-2.5"
           >
             <Search className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
             <kbd className="hidden rounded-[4px] border border-[var(--hairline-strong)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--ink-muted)] sm:inline">
@@ -155,20 +198,25 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle color theme"
-            className="press-target inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]"
+            onClick={cycleLighting}
+            aria-label={lightingLabel}
+            title={lightingLabel}
+            className="press-target inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]"
           >
-            <Sun className="hidden h-4 w-4 dark:block" strokeWidth={1.6} aria-hidden="true" />
-            <Moon className="block h-4 w-4 dark:hidden" strokeWidth={1.6} aria-hidden="true" />
+            <LightingIcon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
 
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
+            ref={menuTrigger}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true })
+              setMobileOpen((prev) => !prev)
+            }}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="press-target inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] md:hidden"
+            aria-controls="mobile-navigation"
+            className="press-target inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
@@ -179,26 +227,29 @@ export function Navbar() {
         </div>
       </nav>
 
-      {mobileOpen && (
-        <div className="border-t border-[var(--hairline)] bg-[var(--bg-surface)] px-4 py-3 md:hidden">
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {mobileMenuLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`py-1 text-xs ${
-                  isLinkActive(item.href)
-                    ? 'font-medium text-[var(--accent-primary-text)] underline underline-offset-4'
-                    : 'text-[var(--ink-secondary)]'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        hidden={!mobileOpen}
+        className="absolute inset-x-0 top-full overflow-y-auto overscroll-contain border-y border-[var(--hairline)] bg-[var(--bg-surface)] px-4 py-3 lg:hidden"
+      >
+        <div className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+          {mobileMenuLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isLinkActive(item.href) ? 'page' : undefined}
+              onClick={() => {
+                setMobileOpen(false)
+                menuTrigger.current?.focus({ preventScroll: true })
+              }}
+              className="flex min-h-11 items-center text-sm text-[var(--ink-secondary)] hover:text-[var(--accent-primary-text)] aria-[current=page]:font-medium aria-[current=page]:text-[var(--accent-primary-text)] aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
-      )}
+      </nav>
     </header>
   )
 }

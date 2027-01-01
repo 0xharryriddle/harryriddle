@@ -45,7 +45,8 @@ This is a **two-layer archival studio portfolio** inspired by the spatial depth 
   - **`/academic` (`academic`)**: Calm scholar bio, Research Trajectory, clickable SVG paper diagrams, Wall of Honors (`Santa 2026`, `Halo`, `Viettel AI`, `UIT`), Research Log preview, and `InDepthDrawer` with Abstract, figure lightbox, and 1-click Copy BibTeX.
   - **`/story` (`story`)**: Horizontal 3-act chronicle tracing first principles → industrial AI leverage → verifiable AI collaboration.
 - **Dedicated Solarpunk Pixel Garden (`/garden`)**: Serene borderless split inspired by `garden.binhph.am` (`GardenStage` + `GardenField` + `src/garden/` `Uint32Array` pixel-buffer engine with `draw-botanicals.ts` & `draw-actors.ts`) featuring blank archival paper (`#FAF7EF` morning, `#F7EFE2` golden, `#0B1018` night), multi-tone wind-swaying botanical specimens (`quant-bloom`, `tread-bot` cedar vine-draped candlestick easel with moss-capped tuning robot, `coin-lotus`, `bot-sprout`, `laurel-crown`, `folio-bloom`), 3 large (`38–64` CSS px) moss-harmonized ceramic/terracotta/brass roaming robots (`humanoid`, `mars-rover`, `robo-dog`) with living sprouts, a walking human keeper figure watering sprouts, tinkering beside charts, and chatting with bots, sculpted ground `BTC`/`ETH`/`SOL` coins, wind-drifting archival banknotes with close attached shadows, pixel-exact `1px` ink hover contours, `opacity: 0.30` spotlight dimming, domain category filters, and click-to-greet / click-paper-to-plant interactions.
-- **Knowledge Vault (`/knowledge` · `/knowledge/[slug]` · `/knowledge/figures` · `/knowledge/lab`)**: Static archival monograph library synced from `harry-learn-everything` via `scripts/sync-knowledge.mjs` (`15` numbered chapters, `212` notes, `22` deterministic SVG schematics, `32` offline interactive simulations with KaTeX math and client-side Mermaid rendering). `/knowledge/lab` runs full-`100dvh` inside `SiteChromeShell`, while `/knowledge`, `/knowledge/[slug]`, and `/knowledge/figures` keep `Navbar`, `Footer`, and `SaigonAtmosphere`.
+- **Knowledge Vault (`/knowledge` · `/knowledge/graph` · `/knowledge/[slug]` · `/knowledge/figures` · `/knowledge/lab`)**: Static archival monograph library synced from `harry-learn-everything` plus local `content/knowledge-extensions/` overlays via `scripts/sync-knowledge.mjs` (`17` numbered chapters, `224` notes, `26` deterministic SVG schematics, `36` offline interactive simulations with KaTeX math and client-side Mermaid rendering, including Chapter `35` Quantitative Finance & Trading Mastery informed by `quantleak.zip` and Chapter `69` RL Environments & Agentic Post-Training grounded in `FineEnvs`). `/knowledge/graph` provides a full-viewport (`100dvh`) Obsidian-style force-directed graph connecting all monographs, `#tags`, shipped systems, and essays with local `1-hop`/`2-hop` isolation. `/knowledge/lab` and `/knowledge/graph` run full-`100dvh` inside `SiteChromeShell`, while `/knowledge`, `/knowledge/[slug]`, and `/knowledge/figures` keep `Navbar`, `Footer`, and `SaigonAtmosphere`.
+- **Writing & Agent-Native Publishing (`/blog` · `/blog/[slug]` · `/rss` · `/AGENTS-STUDY.md`)**: 9 local MDX essays organized into a `bolt` (Chronicles, 6) / `flower` (Reflections, 3) taxonomy (Tread-Quant, VietQuant, SAGE, 2027 Prompt/Spec, Principles, 2026 Review, Polkadot light clients, and public notes). Three essays embed interactive React MDX playgrounds (`PassReliabilityPlayground`, `LookaheadTrapPlayground`, `QuorumCutoverLab`), and articles across `/blog` and `/knowledge` include `AgentReadBar` (raw Markdown copy/study links), `ReaderNoteBox` (`/api/notes`), and raw Markdown endpoints (`/api/raw/blog/[slug]`, `/api/raw/knowledge/[slug]`).
 - **Subpages (`/projects`, `/blog`, `/experience`, `/about`, `/community`, `/resume`)**: Keep the translucent `Navbar`, `Footer`, and `SaigonAtmosphere` horizon backdrop via `SiteChromeShell`.
 
 Every public link in the catalog and scholarly profile must resolve cleanly (HTTP 200) to public repositories, Hugging Face artifacts, or published documentation. Do not link private/404 repositories.
@@ -75,16 +76,18 @@ Every public link in the catalog and scholarly profile must resolve cleanly (HTT
 harryriddle/
 ├── content/
 │   ├── knowledge/                 # Synced numbered vault chapters (00–95, .md only; excludes external/my-os/)
+│   ├── knowledge-extensions/      # Portfolio-owned overlay notes (ch 35 Quant/quantleak.zip, ch 69 RL/FineEnvs), figures (23–26), & lab sims (33–36)
 │   └── tutorials/                 # MDX tutorials served at /community/tutorials/[slug]
 ├── public/
 │   ├── art/                       # Saigon skyline copperplates (cream & ink) + 6 mixed-media system print plates (plate-*.webp)
-│   ├── blog/                      # Localized blog diagrams
+│   ├── blog/                      # Localized blog diagrams & copied experiment figures (tread-quant/, vietquant/)
 │   ├── brand/                     # ntc-monogram.svg
 │   ├── figures/                   # Clean SVG technical diagrams for SAGE, LatticeBridge, Tread-Quant, Santa 2026
-│   ├── knowledge-figures/         # 22 deterministic SVG schematics synced for /knowledge/figures
-│   ├── knowledge-lab/             # 32 offline interactive simulations synced for /knowledge/lab
+│   ├── knowledge-figures/         # 26 deterministic SVG schematics synced for /knowledge/figures
+│   ├── knowledge-lab/             # 36 offline interactive simulations synced for /knowledge/lab
 │   ├── screenshots/               # Cropped application screenshots (appimagectl-main.png)
 │   ├── sprites/                   # 256×256 crisp pixel bust portraits (portrait-builder.webp, portrait-scholar.webp)
+│   ├── AGENTS-STUDY.md            # Agent-native study protocol & raw Markdown endpoint guide
 │   └── *.svg / *.png / *.ico      # Company & education logos
 ├── scripts/
 │   └── sync-knowledge.mjs         # Idempotent ingestion script generating content/knowledge, public/knowledge-*, and knowledge-index.json
@@ -92,19 +95,25 @@ harryriddle/
 │   ├── app/
 │   │   ├── about/page.tsx         # /about — bio, stack, timeline, links
 │   │   ├── academic/page.tsx      # /academic — AtelierStage ('academic' infinite study canvas)
+│   │   ├── api/
+│   │   │   ├── notes/route.ts     # GET count + POST reader notes (honeypot, rate limit, /tmp JSONL + optional webhook)
+│   │   │   └── raw/
+│   │   │       ├── blog/[slug]/route.ts      # Raw Markdown endpoint for /blog/[slug] (text/markdown)
+│   │   │       └── knowledge/[slug]/route.ts # Raw Markdown endpoint for /knowledge/[slug] (text/markdown)
 │   │   ├── blog/
-│   │   │   ├── [slug]/page.tsx    # /blog/:slug — individual technical blog post
-│   │   │   ├── posts/*.mdx        # Canonical local MDX blog posts
-│   │   │   ├── page.tsx           # /blog — Blogs archive
-│   │   │   └── utils.ts           # getBlogPosts(), getAllBlogPosts(), formatDate()
+│   │   │   ├── [slug]/page.tsx    # /blog/:slug — essay reader with AgentReadBar, interactive MDX, & ReaderNoteBox
+│   │   │   ├── posts/*.mdx        # 9 canonical local MDX blog posts (kind: bolt | flower)
+│   │   │   ├── page.tsx           # /blog — filterable Chronicles/Reflections archive
+│   │   │   └── utils.ts           # getBlogPosts(), getAllBlogPosts(), interactive detection, formatDate()
 │   │   ├── community/             # /community & /community/tutorials/:slug
 │   │   ├── companies/page.tsx     # Redirects permanently to /experience
 │   │   ├── experience/page.tsx    # /experience — work & education timeline
 │   │   ├── garden/page.tsx        # /garden — Dedicated Living Paper Garden (Uint32Array meadow)
 │   │   ├── knowledge/
 │   │   │   ├── [slug]/page.tsx    # /knowledge/:slug — 3-column monograph reader (KaTeX + Mermaid)
-│   │   │   ├── figures/page.tsx   # /knowledge/figures — 22 SVG schematic gallery with lightbox
-│   │   │   ├── lab/page.tsx       # /knowledge/lab — Full-viewport iframe wrapper for 32 interactive sims
+│   │   │   ├── figures/page.tsx   # /knowledge/figures — 26 SVG schematic gallery with lightbox
+│   │   │   ├── graph/page.tsx     # /knowledge/graph — Full-viewport Obsidian-style Knowledge Graph
+│   │   │   ├── lab/page.tsx       # /knowledge/lab — Full-viewport iframe wrapper for 36 interactive sims
 │   │   │   └── page.tsx           # /knowledge — Knowledge Vault hub & instant explorer
 │   │   ├── og/route.tsx           # /og?title=... — dynamic OG image (1200x630)
 │   │   ├── projects/
@@ -124,17 +133,21 @@ harryriddle/
 │   │   └── sitemap.ts             # /sitemap.xml
 │   ├── components/
 │   │   ├── atelier/               # Infinite spatial canvas UI (atelier-stage, infinite-canvas, canvas-edges, studio-dock, indepth-drawer, human-ai-loom, catalog)
+│   │   ├── blog-interactive/      # Embedded MDX playgrounds (pass-reliability-playground, lookahead-trap-playground, quorum-cutover-lab)
 │   │   ├── garden/                # Dedicated /garden UI (garden-stage, garden-field, specimen-icons)
 │   │   ├── knowledge/             # Knowledge Vault UI (knowledge-hub, knowledge-article, mermaid-enhancer, figure-gallery, visual-lab-frame)
 │   │   ├── academic-shell.tsx     # Responsive 3-column Academic layout + collapsible Research Log
 │   │   ├── academic-sidebar.tsx   # Left researcher rail + brand icons + live GitHub stars (hidden when 0)
+│   │   ├── agent-read-bar.tsx     # Copy Markdown, Study with AI Agent, and Raw .md links for /blog & /knowledge
+│   │   ├── blog-archive.tsx       # /blog filterable archive UI (All / Chronicles / Reflections + Interactive badges)
 │   │   ├── brand-icons.tsx        # Monochrome SVG brand marks (GitHub, Hugging Face, X, PyPI, Docs)
 │   │   ├── command-palette.tsx    # Instant ⌘K / '/' search palette with ntc-world-jump & ?focus= support
 │   │   ├── footer.tsx             # Translucent press colophon footer (subpages only)
-│   │   ├── mdx.tsx                # CustomMDX wrapper (remark-gfm, sugar-high, Callout, Table)
+│   │   ├── mdx.tsx                # CustomMDX wrapper (remark-gfm, sugar-high, Callout, Table, interactive playgrounds)
 │   │   ├── navbar.tsx             # Sticky chrome with Builder | Academic switch & Garden/Search/Theme (subpages only)
 │   │   ├── posts.tsx              # BlogPosts server list
 │   │   ├── publications-list.tsx  # Filterable manuscripts with #id anchors, BibTeX copy, & figure lightbox
+│   │   ├── reader-note-box.tsx    # Reader feedback form posting to /api/notes
 │   │   ├── saigon-atmosphere.tsx  # Subtle full-bleed Ho Chi Minh City copperplate skyline (subpages only)
 │   │   ├── site-chrome-shell.tsx  # Omits outer Navbar/Footer/SaigonAtmosphere on full-canvas routes
 │   │   ├── theme-provider.tsx     # Morning / Golden / Night lighting + backward-compat Light/Dark theme context
@@ -197,16 +210,15 @@ harryriddle/
 
 - `ThemeProvider` + inline `<head>` script default to `lighting='morning'` / `theme='light'` when no preference is stored, setting `data-lighting`, `data-theme`, and `colorScheme` before first paint.
 - Persists both `ntc-lighting` (`'morning' | 'golden' | 'night'`) and `ntc-theme` (`'light' | 'dark'`). Legacy `ntc-theme='dark'` maps cleanly to `'night'`.
-- `cycleLighting()` cycles `morning → golden → night → morning` in `WorldHUD`; `toggleTheme()` toggles `morning ↔ night` in the subpage `Navbar`.
+- `cycleLighting()` cycles `morning → golden → night → morning` across the studio dock, subpage navbar, and visual lab. Lighting changes must preserve the active simulation and camera.
 - `SiteChromeShell` omits outer `Navbar`, `Footer`, and `SaigonAtmosphere` on `/`, `/systems`, `/academic`, `/garden`, `/story`, `/research`, and `/knowledge/lab`, leaving full viewport control to the studio canvas, pixel garden, or visual lab.
 
-### Dual-Career Bridge Crossing & World Navigation
+### Navigation and accessibility
 
-Visitors switch between **Builder's Cloud Garden** (`/`) and **Scholar's Study** (`/academic`) via:
-1. Walking or clicking across the Arched Cobblestone Sky-Bridge (crossing `BRIDGE_MID_X = 20.5` swaps Mini-Cong's persona `builder ↔ academic`, plays chime + sparkles, and updates the URL via `history.replaceState`).
-2. The `WorldHUD` pill switch (`Builder Garden | Scholar's Study`) or canvas bridge shortcut button.
-3. The `⌘K` / `/` Command Palette — dispatches `window.dispatchEvent(new CustomEvent('ntc-world-jump', { detail: { entityId } }))` on world routes, or routes to `/?focus=<entityId>` / `/academic?focus=<entityId>` from subpages.
-4. `WorldStage` supports three view modes: `split` (canvas + side editorial panel), `play` (full-bleed sky canvas + floating dialogue card), and `classic` (calm full-page reader).
+- `AtelierStage` shares content between the spatial desktop canvas and the editorial layout for constrained screens. Keep links, research context, and Story acts equivalent. Canvas toolbar controls must not start background panning.
+- Every page supplies one focusable `main#main-content` for the root skip link. `SiteChromeShell` owns it on normal pages; the studio, garden, and lab own it on full-viewport routes.
+- Use `src/components/native-dialog.tsx` for modal surfaces. Focus the opener before showing the dialog and let only the top dialog handle Escape.
+- `public/knowledge-lab/{index.html,styles.css,app.js,core.js}` are maintained locally. `scripts/sync-knowledge.mjs` preserves these files while refreshing simulation data and scripts.
 
 ---
 
@@ -223,5 +235,6 @@ Visitors switch between **Builder's Cloud Garden** (`/`) and **Scholar's Study**
 
 - `formatDate` lives in `@/lib/utils` for client-safe imports and is re-exported by `@/app/blog/utils`.
 - All `<main>` pages manage their own horizontal container (`mx-auto max-w-[1200px] px-6 lg:px-10` or `max-w-3xl px-6 lg:px-10`) because `<main>` in `layout.tsx` allows full-bleed bands on `/`.
-- Canonical blog MDX source lives strictly in `src/app/blog/posts/*.mdx`, compiled by `CustomMDX` with `remark-gfm` and `sugar-high`.
+- Canonical blog MDX source lives strictly in `src/app/blog/posts/*.mdx`, compiled by `CustomMDX` with `remark-gfm`, `sugar-high`, and the three interactive playgrounds in `src/components/blog-interactive/`. Frontmatter supports `kind: bolt | flower` (defaults to `bolt`) and `interactive: true` (also auto-detected from embedded playground tags); `/rss` emits `<category>bolt</category>` / `<category>flower</category>` with `xmlns:atom`.
+- `/api/raw/blog/[slug]` and `/api/raw/knowledge/[slug]` return `text/markdown; charset=utf-8` (404 on unknown slugs), replacing interactive playground tags with canonical web links. `/api/notes` enforces honeypot (`website`), per-IP rate limiting, and message length bounds, persisting to `/tmp/ntc-reader-notes.jsonl` (and optional `PORTFOLIO_NOTE_WEBHOOK_URL`).
 - Redirects `/research -> /academic` and `/companies -> /experience` are configured with `permanent: true` in `next.config.mjs`.

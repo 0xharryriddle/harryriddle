@@ -1,0 +1,63 @@
+---
+title: "Principles That Kept Me Building"
+publishedAt: '2026-12-24'
+kind: flower
+summary: "A living set of eight engineering and research principles earned from building verifiable quant infrastructure, post-trained agents, and formal protocol artifacts."
+tags: Principles, Research, Systems, Craft
+---
+
+When I started [keeping notes in public](/blog/hello-world), I mostly wanted a place to put details I kept losing across browser tabs. Over time, a smaller set of habits began deciding which projects held up after a month and which ones quietly fell apart once the novelty wore off.
+
+This is a living note, not a manifesto. I expect to edit or strike out items here whenever practice changes a belief. For now, these eight principles reflect what actually survived building software and research artifacts from Ho Chi Minh City.
+
+## 1. Never trust a number you cannot replay from raw inputs
+
+A headline score without a replay path is just a story you are asking someone else to believe. When a number matters, the pipeline that produced it should run from pinned inputs, check its assumptions aloud, and regenerate the same figure on another machine.
+
+That habit pushed [VietQuant](/projects/vietquant) toward zero core runtime dependencies and an explicit `15`-trap bench verified against independent oracles (`Qlib` for factors and `hftbacktest` for fills), documented in [fifteen ways a backtest lies](/blog/fifteen-ways-a-backtest-lies-vietquant). The same standard saved time outside finance: in Kaggle Santa 2026, my accepted submission of `126,867` instructions (ref `59050911`) mattered only because local replay matched `publicScore`, and in Viettel AI Task 2, a zero-dependency Python stdlib pipeline produced byte-identical clinical NLP output at `42.2965`.
+
+## 2. Build the oracle before you tune the model
+
+Optimizing against a fuzzy impression feels productive until you realize the model is learning how to sound careful rather than how to be correct. Before changing weights, prompts, or hyperparameters, write down the cheapest deterministic test that fails when the answer cheats.
+
+In [Tread-Quant](/projects/tread-quant), the real work started only after the counterfactual leakage oracle and the replayable `tread-check` paired witness existed. As I argue in [the 2027 note on prompt engineering](/blog/2027-prompt-engineering-is-actually-good) and trace through [the Tread-Quant chronicle](/blog/chronicle-post-training-tread-quant), prose requests never prevented look-ahead errors on their own. An executable gate did.
+
+## 3. Negative results carry more signal than curated demos
+
+Anyone can pick one clean rollout and present it as progress. What actually teaches you where the boundary sits is the run that regresses cleanly against a baseline you hoped to beat.
+
+In [Tread-Quant](/projects/tread-quant), `2` epochs of SFT on `744` verified traces collapsed out-of-distribution (`10.4% → 3.3%`), dropped general tool use by `-18.8 pp`, and caused the model to skip file reads in `257/270` episodes. Later, an `8`-step behavioral RL checkpoint missed a strict zero-critical gate by `1` error. Recording those failures plainly narrowed the design space faster than any polished example could have.
+
+## 4. Keep one foot in shipping tools and one foot in formal proofs
+
+Pure specification work drifts toward clean abstractions that never meet malformed bytes, timeouts, or messy operator defaults. Pure toolsmithing drifts toward patches that paper over invariants nobody bothered to write down.
+
+Moving back and forth between [SAGE](/projects/sage) (bounded TLA+/TLC models paired with loopback TCP controls) and [LatticeBridge](/projects/lattice-bridge) (Mersenne-61 GKR, Module-SIS folding, Foundry tests, and `cargo-fuzz`) on one side, and [appimagectl](/projects/appimagectl) (a practical Linux CLI and GTK4 manager with SHA-256 tracking) on the other, keeps both halves honest. Proofs force clarity about assumptions; shipping tools force clarity about what actually breaks.
+
+## 5. Small, bounded interfaces outlast ambitious frameworks
+
+Every extra capability in a surface area is another path you have to reason about, audit, and maintain when dependencies move underneath you. A narrow tool that refuses to cross a line stays useful long after a sprawling framework needs a rewrite.
+
+[hermes-pmxt](/projects/hermes-pmxt) (`v0.4.0`, published on PyPI) deliberately stops at `7` read-only prediction-market research tools with no order execution and no wallet access. [appimagectl](/projects/appimagectl) keeps `--json` and `--dry-run` across its CLI core and lets the GTK4/libadwaita GUI report the exact same verification path, routing deletions through managed trash. Narrow boundaries are not a lack of ambition; they are how small software stays trustworthy.
+
+## 6. State what your artifact does not prove before anyone asks
+
+The easiest way to lose credibility in technical writing is to let a reader infer a stronger guarantee than the experiment actually established. Naming the boundary up front costs two sentences and saves everyone from arguing over phantom claims.
+
+[SAGE](/projects/sage) is a conditional protocol design tested on bounded finite configurations and a partial PoA-to-HotStuff loopback path, not a production-qualified migration runtime (detailed in [proving a consensus cutover](/blog/proving-a-consensus-cutover-sage)). [LatticeBridge](/projects/lattice-bridge) is a research prototype with no end-to-end 128-bit post-quantum claim and no value-bearing deployment. [VietQuant](/projects/vietquant) simulates a multi-strategy fund on synthetic or user-supplied data rather than reporting live returns, and [Tread-Quant](/projects/tread-quant) grades research correctness on synthetic traps rather than live alpha.
+
+## 7. Use AI agents to raise your verification bar, not to outsource understanding
+
+Good coding and research agents make it dramatically cheaper to build test harnesses, fuzz targets, counterfactual perturbations, and replay scripts. Used well, they let one person hold a small project to a verification standard that used to require a separate QA team.
+
+The trap is treating generated fluency as comprehension. If I cannot walk through why an invariant holds, explain the edge case a test guards, or read the diff when a run fails, the speedup becomes debt. That is why I keep pairing hands-on experiments with calm reference notes inside the [Knowledge Vault](/knowledge) and strict specs rather than trusting vague prompts alone.
+
+## 8. Compounding beats spectacle
+
+Most durable progress looks unremarkable on the day it happens: one more note rewritten after reading a primary source, one more regression trap added to a suite, one more checksummed archive saved alongside a manuscript.
+
+Over a year, those quiet pieces accumulate into something solid—a `212`-note [Knowledge Vault](/knowledge) with `22` SVG schematics and `32` offline interactive simulations, small public releases like `VietQuant v0.4.0`, `hermes-pmxt v0.4.0`, and `appimagectl v0.2.2`, and manuscripts backed by code anyone can inspect. Spectacle fades in a feed by Tuesday; reproducible artifacts stay legible a year later.
+
+---
+
+If one of these principles feels wrong, incomplete, or contradicted by your own work, I am glad to hear where it broke. Send a note or open an issue on any linked repository—the best edits here usually start from someone pointing out a blind spot.

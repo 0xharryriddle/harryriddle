@@ -7,6 +7,7 @@ export interface AtelierPostItem {
   summary: string
   readingTime: number
   tags: string[]
+  kind?: 'bolt' | 'flower'
 }
 
 export interface DetailLink {

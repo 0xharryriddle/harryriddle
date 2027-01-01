@@ -79,7 +79,7 @@ export default function TutorialPage({ params }: { params: { slug: string } }) {
       </Link>
 
       <header className="mb-10 border-b border-[var(--hairline)] pb-8">
-        <h1 className="title font-serif text-3xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-4xl">
+        <h1 className="title font-serif text-4xl font-medium leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl">
           {tutorial.metadata.title}
         </h1>
 
@@ -113,6 +113,12 @@ export default function TutorialPage({ params }: { params: { slug: string } }) {
       <article className="prose max-w-none">
         <CustomMDX source={tutorial.content} />
       </article>
+
+      <footer className="mt-12 border-t border-[var(--hairline)] pt-6">
+        <Link href="/community" className="editorial-link font-mono text-xs">
+          ← Tutorial index
+        </Link>
+      </footer>
     </section>
   )
 }

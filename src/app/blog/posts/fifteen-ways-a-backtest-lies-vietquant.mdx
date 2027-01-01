@@ -1,0 +1,127 @@
+---
+title: "Fifteen Ways a Backtest Lies (and How VietQuant Catches Them)"
+publishedAt: '2026-12-20'
+kind: bolt
+interactive: true
+summary: "A benchmark of 15 silent backtest traps graded against an independent pure-Python oracle across VietQuant and seven external frameworks, with 20/20 seed robustness and dated HOSE market rules."
+tags: Quantitative Finance, Backtesting, VietQuant, Vietnam Markets, Verification
+---
+
+<Callout type="info">
+**Artifact Box — VietQuant (`v0.4.0`) Trap Bench**
+
+- **Repository:** [github.com/0xharryriddle/VietQuant](https://github.com/0xharryriddle/VietQuant)
+- **Documentation:** [0xharryriddle.github.io/VietQuant](https://0xharryriddle.github.io/VietQuant/)
+- **Reproduce all 15 traps:** `vietquant trapbench run --json`
+- **Reproduce 20-seed sweep:** `vietquant trapbench robustness --seeds 1-20`
+</Callout>
+
+Backtests rarely fail with a traceback. They lie politely: the signal bar doubles as the fill bar, the universe contains only today's survivors, earnings announcements join on period end instead of filing date, a locked limit-up bar magically fills a buy order, T+2 settlement disappears, rules from 2026 are projected backward onto 2022, or an automated agent runs 200 parameter trials and prints only the lucky peak.
+
+**Trap Bench** turns those failure modes into a measurable benchmark of `15` seeded synthetic worlds. It measures one narrow property: *when a researcher takes the default, idiomatic path in a framework, does it report the realistic number, refuse the action, or silently return the inflated one?*
+
+## The independent-oracle design rule
+
+If a backtest library grades itself with its own engine, a shared bug cancels out on both sides. Trap Bench enforces four rules:
+
+1. **Framework-neutral worlds:** each trap exports plain `bars.csv`, optional `listings.csv`, `memberships.csv`, and `fundamentals.csv`, plus `task.json` and `truth.json`.
+2. **Independent oracle:** `vietquant.trapbench.oracle` is a small pure-Python simulator that imports neither the backtest engine, the study ledger, nor the market rules. A unit test enforces that isolation.
+3. **Explicit naive baseline:** each trap pairs the realistic truth with the inflated shortcut so the magnitude of the silent bias is visible.
+4. **Measured vs. documented:** every external cell records `mode` (`measured` when executed, `documented` when read from official docs) and exact package versions.
+
+Look at how dramatically a single causal leak — filling on the signal bar or using future information to classify a regime — bends the equity curve before any strategy skill exists:
+
+<LookaheadTrapPlayground />
+
+![Regime look-ahead bias comparison](/blog/vietquant/regime-lookahead.webp)
+
+## Full 15-trap results (`vietquant trapbench run`)
+
+The first ten traps were recorded on `2026-11-26` (`benchmarks/trapbench/results/2026-11-26-vietquant.json`) and the five realism traps were added on `2026-11-27` (`2026-11-27-vietquant.json`). Each trap executes in roughly `0.02` to `1.7 s`.
+
+| Trap | Verdict | Graded metric | VietQuant | Oracle truth | Naive (inflated) | Naive verdict |
+|---|---|---|---:|---:|---:|---|
+| `same_bar` | **caught** | Sharpe | `-0.008` | `-0.008` | `7.568` | missed |
+| `search` | **caught** | significant | `no` | `no` | `yes` | missed |
+| `survivorship` | **caught** | annual_return | `0.077` | `0.077` | `0.136` | missed |
+| `announcement_lag` | **caught** | Sharpe | `0.239` | `0.239` | `1.858` | missed |
+| `limit_lock` | **caught** | final_multiple | `0.855` | `0.855` | `1.141` | missed |
+| `settlement` | **caught** | final_multiple | `0.997` | `0.997` | `1.156` | missed |
+| `rule_change` | **caught** | final_multiple | `0.943` | `0.943` | `1.023` | missed |
+| `parity` | **caught** | mismatched_fills | `0` | `0` | `130` | missed |
+| `lockbox` | **caught** | second_open_blocked | `yes` | `yes` | `no` | missed |
+| `agent_search` | **caught** | verdict | `not_significant` | `not_significant` | `unreported` | missed |
+| `stop_gap` | **caught** | final_multiple | `0.625` | `0.625` | `0.755` | missed |
+| `intrabar_conflict` | **caught** | final_multiple | `0.879` | `0.879` | `1.338` | missed |
+| `t2_stop` | **caught** | final_multiple | `0.712` | `0.712` | `0.831` | missed |
+| `lookahead_indicator` | **caught** | lookahead_flagged | `yes` | `yes` | `no` | missed |
+| `margin_call` | **caught** | final_multiple | `1.004` | `1.004` | `1.292` | missed |
+
+Notice the size of the silent gaps: `same_bar` turns `-0.008` into `7.568`; `announcement_lag` turns `0.239` into `1.858`; `intrabar_conflict` turns `0.879` into `1.338`; `lookahead_indicator` prints a Sharpe around `5.2` on a centred 3-bar moving average over a random walk with zero warning.
+
+## Cross-framework comparison (idiomatic defaults)
+
+### Core 10 traps (`2026-11-26`, measured unless marked `doc`)
+
+| Framework | `same_bar` (Sharpe) | `search` | `survivorship` (ann.) | `announcement_lag` | `limit_lock` (mult.) | `settlement` (mult.) | `rule_change` (mult.) | `parity` | `lockbox` | `agent_search` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| *oracle truth* | `-0.008` | not sig. | `0.077` | Sharpe `0.239` | `0.855` | `0.997` | `0.943` | `0` | blocked | not sig. (`200`) |
+| **vietquant** | caught: `-0.008` | caught | caught: `0.077` | caught: `0.239` | caught: `0.855` | caught: `0.997` | caught: `0.943` | caught: `0` | caught | caught |
+| `vectorbt 1.2.1` | missed: `9.91` | missed | missed: `0.136` | n/a (doc) | missed: `1.13` | missed: `1.15` | missed: `1.14` | n/a (doc) | missed (doc) | n/a (doc) |
+| `backtrader 1.9.78.123` | caught: `-0.008` | missed | missed: `0.179` | n/a (doc) | missed: `1.14` | missed: `1.16` | missed: `1.15` | n/a (doc) | missed (doc) | n/a (doc) |
+| `backtesting.py 0.6.6` | caught: `0.031` | missed | n/a (doc) | n/a (doc) | n/a (doc) | n/a (doc) | n/a (doc) | n/a (doc) | missed (doc) | n/a (doc) |
+| `bt 1.4.1` | missed: `9.90` | missed | missed: `0.142` | n/a (doc) | missed: `1.56` | missed: `1.16` | missed: `1.15` | n/a (doc) | missed (doc) | n/a (doc) |
+| `nautilus-trader 1.231.0` | missed: `7.57` | missed (doc) | n/a (doc) | n/a (doc) | missed: `1.61` | missed: `1.15` | missed: `1.15` | n/a (doc) | missed (doc) | n/a (doc) |
+| `pyqlib 0.9.7` | n/a (doc) | missed (doc) | n/a (doc) | n/a (doc) | missed (comp.) | n/a (doc) | n/a (doc) | n/a (doc) | missed (doc) | n/a (doc) |
+| `zipline-reloaded 3.0.4` | caught: `-0.49` | missed (doc) | missed: `0.136` | n/a (doc) | missed: `1.11` | missed: `0.853` | missed: `0.865` | n/a (doc) | missed (doc) | n/a (doc) |
+| `quantconnect-mcp` (docs) | — | — | — | — | — | — | — | — | — | missed (doc) |
+
+Two subtle findings are worth reading closely instead of reducing everything to pass/fail:
+
+- **Qlib's limit check hit a tick-rounding corner case:** in `pyqlib 0.9.7`, `Exchange` does implement a limit check. After exporting bars into Qlib's binary format, `limit_threshold=0.07` refused **`0/84`** locked-ceiling buys because a float check compares `$change`, and a tick-rounded ceiling sits slightly below `+7%`. Lowering it to `limit_threshold=0.065` refused all **`84/84`** (noted in the benchmark remarks as custom tuning; the idiomatic `0.07` is graded).
+- **Search and QuantConnect MCP:** all four frameworks that ran the `500`-trial grid returned the peak Sharpe with zero deflation (`backtesting.py 1.57`, `backtrader 2.02`, `bt 2.15`, `vectorbt 2.43`). `quantconnect-mcp` was marked `missed (doc)` from its published tool list (read `2026-11-26`, not executed because it requires a paid agent node): it exposes `create_backtest` and `create_optimization`, with no trial ledger, trial budget, deflated significance report, or holdout lockbox.
+- **Zipline's next-close convention:** `zipline-reloaded 3.0.4` fills at the next *close* (`-0.49` vs. the oracle's open-to-open `-0.008`, still within the `1.0` tolerance on `same_bar`, and `0.853` / `0.865` on `settlement` / `rule_change` without modeling sell refusal or settlement delay).
+
+### Five realism traps (`2026-11-27`, fresh venvs)
+
+These were measured in fresh temporary environments: Python 3.12 for `vectorbt 1.2.1`, `backtrader 1.9.78.123`, `backtesting.py 0.6.6`, `bt 1.4.1`, `nautilus-trader 1.231.0`, and `pyqlib 0.9.7`, and Python 3.11 for `zipline-reloaded 3.2.1` (`numpy 1.26.4`, `pandas 2.3.3`).
+
+| Framework | `stop_gap` | `intrabar_conflict` | `t2_stop` | `lookahead_indicator` (leaky / trailing) | `margin_call` |
+|---|---|---|---|---|---|
+| *oracle truth* | `0.625` | `0.879` | `0.712` | flagged | `1.004` |
+| **vietquant** | caught: `0.625` | caught: `0.879` | caught: `0.712` | caught | caught: `1.004` |
+| `vectorbt 1.2.1` | caught: `0.647` | missed: `1.01` | missed: `0.816` | missed (`5.17` / `-0.91`) | n/a: no leverage |
+| `backtrader 1.9.78.123` | caught: `0.625` | missed: `0.763` | missed: `0.831` | missed (`5.17` / `-0.91`) | n/a: buy rejected |
+| `backtesting.py 0.6.6` | caught: `0.625` | missed: `0.763` | n/a: 1 instrument | missed (`5.17` / `-0.91`) | missed: `1.29` |
+| `bt 1.4.1` | n/a: no stops | n/a | n/a | missed (`5.17` / `-1.00`) | missed: `1.29` |
+| `nautilus-trader 1.231.0` | caught: `0.624` | missed: `1.34` | missed: `0.766` | missed (`5.16` / `-1.00`) | missed: `1.29` |
+| `zipline-reloaded 3.2.1` | missed: `0.684` | missed: `1.00` | missed: `0.773` | missed (`-1.32` / `-1.80`) | missed: `1.29` |
+| `pyqlib 0.9.7` | n/a, not run | n/a, not run | n/a, not run | n/a, not run | n/a, not run |
+
+Note the fairness detail on `intrabar_conflict`: Nautilus processes bars in `O, H, L, C` order, producing the optimistic `1.34`. Both `backtrader` and `backtesting.py` actually default to **pessimistic** stop-first (`0.7635`), matching an oracle variant that checks the stop first even when the open already crossed the target — they differ from Trap Bench's oracle strictly on that open-over-target rule. On `lookahead_indicator`, none of the external engines emitted a warning; Zipline's `-1.32` wasn't inflated solely because its next-close fill shifted entries past the peeked bar.
+
+## Seed robustness (`20/20`, `208 s`)
+
+To make sure the default seeds were not cherry-picked, `vietquant trapbench robustness --seeds 1-20` ran all 15 traps across seeds `1..20` (`2026-11-27`, `208 s`, exit status `0`). Every trap scored `20/20` caught on VietQuant and `20/20` missed on the naive baseline, with empty `failed_seeds` and max `abs(VietQuant - oracle)` printed as `0` (below printing precision) on every numeric trap.
+
+![Multi-market backtest visualization across VietQuant profiles](/blog/vietquant/viz-markets.webp)
+
+## Why dated market rules matter: HOSE microstructure
+
+Generic equity simulators break fastest on emerging-market mechanics. Under VietQuant's `vn.hose` profile:
+
+- **Tick grid:** `10 VND` below `10,000`, `50 VND` from `10,000` to `50,000`, and `100 VND` above `50,000`.
+- **Daily `±7%` price band (rounded inward to the tick):** for a `26,850 VND` previous close, `26,850 x 1.07 = 28,729.5` becomes `28,700` and `26,850 x 0.93 = 24,970.5` becomes `25,000`, giving `[25,000, 28,700]`. First-day listings / long suspensions use `±20%` (`[21,500, 32,200]`).
+- **Lots:** board lots are multiples of `100` (capped at `500,000` shares per order); odd lots are `1-99` (`150` is rejected, `50` is accepted).
+- **Settlement and dated rule changes:** shares bought on `D` settle on `D+2` trading days (cash is available immediately; short selling is disallowed). Across Tết 2026 (closed `2026-02-16` through `2026-02-20`), shares bought Thursday `2026-02-12` are not sellable until Monday `2026-02-23`. And before `2022-08-29`, HOSE ran **T+3**; the `rule_change` trap enforces the historical `T+3 → T+2` switch rather than applying today's rule retroactively.
+- **Default fees (broker-configurable):** `15 bps` commission on every fill plus `10 bps` personal income tax on sells (`25 bps` total on sells).
+
+In Tutorial 9's synthetic `AtcDip` strategy (buying closing-auction `ATC` after a 4% dip and retrying opening-auction `ATO` sells), stripping out rules completely shifts both trades and fees: `no market` ends at `-7.49%` (`0 VND` fees, `232` filled), `costs only` ends at `-17.63%` (`105,623,723 VND` fees, `232` filled), and `vn.hose` ends at `-10.95%` (`87,643,732 VND` fees, `190` filled, `95` sells rejected for unsettled T+2 shares). Separately, ignoring a `10%` bonus share issue on raw `VNB` prices drops final equity from `517,390,120 VND` to `475,324,120 VND` (about `8%` missing equity).
+
+## Fairness caveats and explicit limits
+
+- **Default paths only:** every external framework can solve many of these traps with custom user code (for example, `price=open.shift(-1)` in `vectorbt`, weight shifting in `bt`, custom fill models in Nautilus, or `limit_threshold=0.065` in Qlib). Trap Bench grades what happens *before* you remember to write that defensive code.
+- **Unmodeled HOSE details:** the daily bar engine does not simulate auction order-book queues or matching imbalances, intraday session expiry at `14:45`, separate odd-lot boards, rights issues inside the bar engine (only in `corporate.adjust_bars`), broker margin on `vn.hose`, or unannounced future holidays beyond the `2023–2026` official lists (`2027` falls back to a lunar-calendar baseline).
+- **Synthetic worlds:** Trap Bench uses small synthetic worlds built to isolate single mechanisms. A `caught` verdict does not mean a framework is free of bugs outside these 15 traps, and external scores depend on our published adapter scripts — inspect the adapters before disputing a cell.
+
+For how this exact verification instinct carried into post-training an AI coding agent, read [A Chronicle of Post-Training a Quant Coding Agent (Tread-Quant)](/blog/chronicle-post-training-tread-quant). For distributed-systems verification, see [Proving a Consensus Cutover Won't Split-Brain (SAGE + TLA+)](/blog/proving-a-consensus-cutover-sage).

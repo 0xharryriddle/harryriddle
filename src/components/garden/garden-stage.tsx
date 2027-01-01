@@ -1,6 +1,6 @@
 'use client'
 
-import { Moon, RefreshCw, Search, Sun, Sunset } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -41,7 +41,7 @@ const FILTER_OPTIONS: Array<{ id: GardenCategory; label: string }> = [
 
 export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
   const router = useRouter()
-  const { lighting, cycleLighting, setPaletteOpen } = useTheme()
+  const { lighting } = useTheme()
 
   const [category, setCategory] = useState<GardenCategory>('all')
   const [seed, setSeed] = useState(202612)
@@ -117,16 +117,21 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
       })
     }
 
-    const blogItems: GardenItem[] = posts.map((post) => ({
-      id: `post-${post.slug}`,
-      title: post.title,
-      meta: formatDate(post.publishedAt),
-      category: 'writing',
-      species: 'folio-bloom',
-      date: post.publishedAt,
-      metric: `${post.readingTime} min`,
-      href: `/blog/${post.slug}`,
-    }))
+    const blogItems: GardenItem[] = posts.map((post) => {
+      const mentionsAi = post.tags.some((tag) => /\b(ai|agents?|agentic)\b/i.test(tag))
+      const species: SpecimenSpecies =
+        post.kind === 'flower' ? 'folio-bloom' : mentionsAi ? 'bot-sprout' : 'quant-bloom'
+      return {
+        id: `post-${post.slug}`,
+        title: post.title,
+        meta: formatDate(post.publishedAt),
+        category: 'writing',
+        species,
+        date: post.publishedAt,
+        metric: `${post.readingTime} min`,
+        href: `/blog/${post.slug}`,
+      }
+    })
 
     const logItems: GardenItem[] = researchLog.slice(0, 3).map((entry, idx) => ({
       id: `log-${idx}`,
@@ -201,7 +206,10 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
       }
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       scrollTimerRef.current = window.setTimeout(() => {
-        itemRefs.current[item.id]?.scrollIntoView({
+        const row = itemRefs.current[item.id]
+        const list = row?.closest('.garden-list')
+        if (!list || list.scrollHeight <= list.clientHeight) return
+        row?.scrollIntoView({
           block: 'nearest',
           behavior: reduced ? 'auto' : 'smooth',
         })
@@ -211,8 +219,9 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
   )
 
   const handleOpenItem = useCallback(
-    (item: GardenItem) => {
+    (item: GardenItem, trigger?: HTMLElement) => {
       if (item.drawerId && detailMap[item.drawerId] && !item.href) {
+        trigger?.focus({ preventScroll: true })
         setDrawerId(item.drawerId)
         return
       }
@@ -225,6 +234,7 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
         return
       }
       if (item.drawerId && detailMap[item.drawerId]) {
+        trigger?.focus({ preventScroll: true })
         setDrawerId(item.drawerId)
       }
     },
@@ -234,7 +244,7 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
   const handleCanvasSelect = useCallback(
     (index: number) => {
       const item = visibleItems[index]
-      if (item) handleOpenItem(item)
+      if (item) handleOpenItem(item, itemRefs.current[item.id] ?? undefined)
     },
     [handleOpenItem, visibleItems],
   )
@@ -242,11 +252,15 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
   const activeDetail = drawerId ? (detailMap[drawerId] ?? null) : null
 
   return (
-    <div className="flex min-h-[100dvh] flex-col-reverse bg-[var(--bg-canvas)] text-[var(--ink-primary)] md:h-[100dvh] md:flex-row md:overflow-hidden">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex min-h-[100dvh] flex-col-reverse bg-[var(--bg-canvas)] text-[var(--ink-primary)] md:h-[max(36rem,100dvh)] md:flex-row md:overflow-hidden"
+    >
       {/* Left borderless archival index (inspired by garden.binhph.am) */}
       <aside
         aria-label="Garden index"
-        className="flex w-full flex-col px-6 pb-24 pt-6 md:h-full md:w-[44%] md:shrink-0 md:px-12 md:pb-8 md:pt-11 lg:w-[36%]"
+        className="flex w-full flex-col px-5 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-4 md:h-full md:w-[44%] md:shrink-0 md:px-7 md:pb-6 md:pt-8 lg:w-[36%] xl:px-12 xl:pt-11"
       >
         <header className="mb-6 shrink-0 md:mb-8">
           <div className="flex items-center justify-between gap-3">
@@ -261,45 +275,20 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
               </h1>
             </Link>
 
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setSeed((prev) => prev + 17)}
-                aria-label="Replant garden arrangement"
-                title="Replant garden"
-                className="press-target flex h-8 w-8 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
-              >
-                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={cycleLighting}
-                aria-label="Cycle paper lighting"
-                title={`Lighting: ${lighting}`}
-                className="press-target flex h-8 w-8 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
-              >
-                {lighting === 'morning' ? (
-                  <Sun className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-                ) : lighting === 'golden' ? (
-                  <Sunset className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-                ) : (
-                  <Moon className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                aria-label="Open search palette"
-                title="Search (/)"
-                className="press-target flex h-8 w-8 items-center justify-center rounded-[7px] text-[var(--ink-muted)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
-              >
-                <Search className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSeed((prev) => prev + 17)}
+              aria-label="Replant garden arrangement"
+              title="Replant garden"
+              className="press-target inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)]"
+            >
+              <RefreshCw className="size-4" strokeWidth={1.6} aria-hidden="true" />
+              Replant
+            </button>
           </div>
 
           <p
-            className="garden-reveal mt-1.5 max-w-[36ch] text-[0.92rem] font-normal lowercase leading-[1.55] tracking-[-0.01em] text-[var(--ink-muted)]"
+            className="garden-reveal mt-1.5 max-w-[36ch] text-[0.92rem] font-normal lowercase leading-[1.55] tracking-[-0.01em] text-[var(--ink-secondary)]"
             style={{ '--reveal-i': 1 } as React.CSSProperties}
           >
             moss-grown bots, quant bills, btc/eth/sol coins &amp; notes blooming on blank paper
@@ -319,7 +308,7 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
 
           <nav
             aria-label="Garden domains"
-            className="garden-reveal mt-3.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[0.84rem] lowercase"
+            className="garden-reveal mt-2 flex flex-wrap items-center gap-x-2 text-sm lowercase"
             style={{ '--reveal-i': 2 } as React.CSSProperties}
           >
             {FILTER_OPTIONS.map((option) => {
@@ -334,34 +323,29 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
                     setActiveId(null)
                     setIsPickingFromCanvas(false)
                   }}
-                  className={`press-target py-1 transition-colors duration-150 ${
+                  className={`press-target min-h-11 min-w-11 px-1 transition-colors duration-150 ${
                     active
                       ? 'font-medium text-[var(--ink-primary)] underline decoration-[var(--accent-primary)] decoration-[1.5px] underline-offset-[5px]'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {option.label}
                 </button>
               )
             })}
-            <span className="inline-flex items-center gap-3.5 whitespace-nowrap">
-              <span aria-hidden="true" className="hidden text-[var(--hairline-strong)] sm:inline">
-                ·
-              </span>
-              <Link href="/" className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)]">
-                ← studio
-              </Link>
-            </span>
           </nav>
         </header>
 
         <section aria-label="Planted artifacts" className="relative min-h-0 flex-1">
+          <p className="mb-2 font-mono text-[10px] leading-4 text-[var(--ink-secondary)] sm:hidden">
+            Select a row to open its note or system.
+          </p>
           <div
             data-picking={isPickingFromCanvas ? '' : undefined}
             onPointerLeave={() => {
               if (!isPickingFromCanvas) setActiveId(null)
             }}
-            className="garden-list garden-no-scrollbar -mx-2 h-full px-2 pb-16 md:overflow-y-auto"
+            className="garden-list garden-no-scrollbar -mx-2 px-2 md:h-full md:overflow-y-auto md:pb-24 md:scroll-pb-24"
           >
             {visibleItems.map((item, idx) => {
               const isPicked = activeId === item.id
@@ -376,7 +360,7 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
                     <span className="garden-item-icon shrink-0">
                       <SpecimenIcon species={item.species} size={15} />
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
                       {item.meta}
                     </span>
                   </div>
@@ -404,8 +388,11 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
                         setIsPickingFromCanvas(false)
                         setActiveId(item.id)
                       }}
-                      onFocus={() => setActiveId(item.id)}
-                      onClick={() => handleOpenItem(item)}
+                      onFocus={() => {
+                        setIsPickingFromCanvas(false)
+                        setActiveId(item.id)
+                      }}
+                      onClick={(event) => handleOpenItem(item, event.currentTarget)}
                       className={`${rowClass} w-full text-left`}
                     >
                       {inner}
@@ -434,7 +421,10 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
                         setIsPickingFromCanvas(false)
                         setActiveId(item.id)
                       }}
-                      onFocus={() => setActiveId(item.id)}
+                      onFocus={() => {
+                        setIsPickingFromCanvas(false)
+                        setActiveId(item.id)
+                      }}
                       className={rowClass}
                     >
                       {inner}
@@ -460,7 +450,10 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
                       setIsPickingFromCanvas(false)
                       setActiveId(item.id)
                     }}
-                    onFocus={() => setActiveId(item.id)}
+                    onFocus={() => {
+                      setIsPickingFromCanvas(false)
+                      setActiveId(item.id)
+                    }}
                     className={rowClass}
                   >
                     {inner}
@@ -474,7 +467,7 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
       </aside>
 
       {/* Right seamless blank-paper Solarpunk pixel garden */}
-      <main className="h-[40svh] min-h-[280px] w-full shrink-0 md:h-full md:min-h-0 md:flex-1">
+      <div className="h-[40svh] min-h-[280px] w-full shrink-0 md:h-full md:min-h-0 md:flex-1">
         <GardenField
           items={visibleItems}
           lighting={lighting}
@@ -484,10 +477,10 @@ export function GardenStage({ posts }: { posts: AtelierPostItem[] }) {
           onSelectIndex={handleCanvasSelect}
           onActivityChange={setActivityText}
         />
-      </main>
+      </div>
 
       <InDepthDrawer detail={activeDetail} onClose={() => setDrawerId(null)} />
       <StudioDock activeTab="garden" />
-    </div>
+    </main>
   )
 }

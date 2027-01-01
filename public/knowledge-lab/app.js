@@ -19,6 +19,22 @@
   let activeSim = null;
   let cleanupFn = null;
 
+  const menu = document.getElementById("menu-toggle");
+  const drawer = document.getElementById("sim-drawer");
+  const mobile = window.matchMedia("(max-width: 980px)");
+
+  function placeSidebar() {
+    if (mobile.matches) {
+      if (sidebar.contains(document.activeElement)) menu.focus();
+      drawer.appendChild(sidebar);
+    } else {
+      const restoreFocus = drawer.open || document.activeElement === menu;
+      drawer.close();
+      drawer.before(sidebar);
+      if (restoreFocus) activeTitle.focus();
+    }
+  }
+
   function filteredSims() {
     const q = (searchInput.value || "").trim().toLowerCase();
     return sims.filter((s) => {
@@ -33,12 +49,15 @@
     trackPills.innerHTML = "";
     for (const t of tracks) {
       const btn = el("button", {
-        class: "track-btn" + (selectedTrack === t.id ? " active" : ""),
+        class: "track-btn",
         type: "button",
         text: t.label,
+        "aria-pressed": selectedTrack === t.id,
         onclick: () => {
+          if (selectedTrack === t.id) return;
+          trackPills.querySelector('[aria-pressed="true"]').setAttribute("aria-pressed", "false");
           selectedTrack = t.id;
-          renderTracks();
+          btn.setAttribute("aria-pressed", "true");
           renderList();
         },
       });
@@ -53,12 +72,14 @@
       const btn = el(
         "button",
         {
-          class: "sim-item" + (activeSim && activeSim.id === s.id ? " active" : ""),
+          class: "sim-item",
           type: "button",
+          "aria-current": activeSim === s,
           onclick: () => {
+            if (drawer.open) drawer.close();
             location.hash = `sim=${s.id}`;
             selectSim(s.id);
-            sidebar.classList.remove("open");
+            activeTitle.focus();
           },
         },
         [
@@ -68,12 +89,12 @@
       );
       simList.appendChild(btn);
     }
-    countLabel.textContent = `${list.length} / ${sims.length} simulations shown`;
+    countLabel.textContent = list.length ? `${list.length} / ${sims.length} ngoại tuyến` : "Không có kết quả";
   }
 
   function selectSim(id) {
     const sim = sims.find((s) => s.id === id) || sims[0];
-    if (!sim) return;
+    if (!sim || activeSim === sim) return;
     if (typeof cleanupFn === "function") {
       cleanupFn();
       cleanupFn = null;
@@ -101,19 +122,40 @@
     else selectSim("clocks-ntp");
   }
 
-  document.getElementById("theme-toggle").addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme");
-    document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
-    if (activeSim) selectSim(activeSim.id);
-  });
+  const themeToggle = document.getElementById("theme-toggle");
+  if (window.self !== window.top) {
+    themeToggle.remove();
+    document.getElementById("gallery-link").remove();
+  } else {
+    themeToggle.addEventListener("click", () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    });
+  }
 
-  document.getElementById("menu-toggle").addEventListener("click", () => {
-    sidebar.classList.toggle("open");
+  menu.addEventListener("click", () => {
+    // Native dialogs restore the previously focused element, even on browsers that don't focus tapped buttons.
+    menu.focus({ preventScroll: true });
+    drawer.showModal();
+    menu.setAttribute("aria-expanded", "true");
+    searchInput.focus();
   });
-
+  drawer.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.isComposing) {
+      event.preventDefault();
+      drawer.close();
+    }
+  });
+  drawer.addEventListener("close", () => menu.setAttribute("aria-expanded", "false"));
+  drawer.addEventListener("click", (event) => {
+    if (event.target === drawer) drawer.close();
+  });
+  document.getElementById("menu-close").addEventListener("click", () => drawer.close());
+  mobile.addEventListener("change", placeSidebar);
   searchInput.addEventListener("input", renderList);
   window.addEventListener("hashchange", bootFromHash);
 
   renderTracks();
+  placeSidebar();
   bootFromHash();
 })();

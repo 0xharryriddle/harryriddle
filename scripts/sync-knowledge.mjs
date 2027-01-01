@@ -7,8 +7,11 @@ const SOURCE_DIR =
   '/home/harry-riddle/dev/github.com/0xharryriddle/harry-learn-everything'
 
 const CONTENT_TARGET = path.join(REPO_ROOT, 'content', 'knowledge')
+const EXTENSION_DIR = path.join(REPO_ROOT, 'content', 'knowledge-extensions')
 const FIGURES_TARGET = path.join(REPO_ROOT, 'public', 'knowledge-figures')
 const LAB_TARGET = path.join(REPO_ROOT, 'public', 'knowledge-lab')
+// The portfolio owns the accessible lab shell; only simulation content and assets are synced.
+const LAB_SHELL = new Set(['index.html', 'app.js', 'core.js', 'styles.css'])
 const INDEX_TARGET = path.join(REPO_ROOT, 'src', 'data', 'knowledge-index.json')
 
 const CHAPTER_DIR_RE = /^\d{2} - /
@@ -18,11 +21,13 @@ const TRACK_BY_CHAPTER = {
   10: 'math-quant',
   15: 'math-quant',
   30: 'math-quant',
+  35: 'math-quant',
   20: 'hft-exchange',
   60: 'hft-exchange',
   40: 'distributed-ai',
   65: 'distributed-ai',
   68: 'distributed-ai',
+  69: 'distributed-ai',
   85: 'distributed-ai',
   70: 'fintech',
   80: 'fintech',
@@ -312,16 +317,33 @@ function main() {
     throw new Error(`Source directory not found: ${SOURCE_DIR}`)
   }
 
+  for (const file of LAB_SHELL) {
+    if (!fs.existsSync(path.join(LAB_TARGET, file))) {
+      throw new Error(`Restore the portfolio lab shell public/knowledge-lab/${file} before syncing`)
+    }
+  }
   resetDir(CONTENT_TARGET)
   resetDir(FIGURES_TARGET)
-  resetDir(LAB_TARGET)
+  for (const file of fs.readdirSync(LAB_TARGET)) {
+    if (!LAB_SHELL.has(file)) fs.rmSync(path.join(LAB_TARGET, file), { recursive: true, force: true })
+  }
   fs.mkdirSync(path.dirname(INDEX_TARGET), { recursive: true })
 
-  const chapterDirs = fs
-    .readdirSync(SOURCE_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && CHAPTER_DIR_RE.test(entry.name))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b))
+  const extNotesDir = path.join(EXTENSION_DIR, 'notes')
+  const chapterFolderSet = new Set(
+    fs
+      .readdirSync(SOURCE_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && CHAPTER_DIR_RE.test(entry.name))
+      .map((entry) => entry.name),
+  )
+  if (fs.existsSync(extNotesDir)) {
+    for (const entry of fs.readdirSync(extNotesDir, { withFileTypes: true })) {
+      if (entry.isDirectory() && CHAPTER_DIR_RE.test(entry.name)) {
+        chapterFolderSet.add(entry.name)
+      }
+    }
+  }
+  const chapterDirs = [...chapterFolderSet].sort((a, b) => a.localeCompare(b))
 
   const rawNotes = []
   const usedSlugs = new Set()
@@ -336,23 +358,32 @@ function main() {
       throw new Error(`No track mapping configured for chapter folder: ${folder}`)
     }
     const chapterId = slugify(folder)
-    const srcChapterDir = path.join(SOURCE_DIR, folder)
     const dstChapterDir = path.join(CONTENT_TARGET, folder)
     fs.mkdirSync(dstChapterDir, { recursive: true })
 
-    // Strictly copy ONLY top-level .md files (excludes external/my-os/ and *.json)
-    const mdFiles = fs
-      .readdirSync(srcChapterDir, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
-      .map((entry) => entry.name)
+    // Strictly copy ONLY top-level .md files (excludes external/my-os/ and *.json);
+    // local extensions overlay upstream notes on filename collision.
+    const fileSources = new Map()
+    for (const rootDir of [SOURCE_DIR, extNotesDir]) {
+      const candidateDir = path.join(rootDir, folder)
+      if (!fs.existsSync(candidateDir)) continue
+      for (const entry of fs.readdirSync(candidateDir, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith('.md')) {
+          fileSources.set(entry.name, path.join(candidateDir, entry.name))
+        }
+      }
+    }
+
+    const mdEntries = [...fileSources.entries()]
+      .map(([fileName, srcFile]) => ({ fileName, srcFile }))
       .sort((a, b) => {
-        const na = a.match(/^(\d+)/)
-        const nb = b.match(/^(\d+)/)
+        const na = a.fileName.match(/^(\d+)/)
+        const nb = b.fileName.match(/^(\d+)/)
         if (na && nb) {
           const diff = Number(na[1]) - Number(nb[1])
           if (diff !== 0) return diff
         }
-        return a.localeCompare(b)
+        return a.fileName.localeCompare(b.fileName)
       })
 
     chapters.push({
@@ -361,11 +392,10 @@ function main() {
       number: chapterNumber,
       title: chapterTitle.trim(),
       track,
-      noteCount: mdFiles.length,
+      noteCount: mdEntries.length,
     })
 
-    for (const fileName of mdFiles) {
-      const srcFile = path.join(srcChapterDir, fileName)
+    for (const { fileName, srcFile } of mdEntries) {
       const dstFile = path.join(dstChapterDir, fileName)
       const rawContent = fs.readFileSync(srcFile, 'utf8')
       fs.writeFileSync(dstFile, rawContent, 'utf8')
@@ -516,26 +546,48 @@ function main() {
     }
   }
 
-  // Copy 22 SVG figures
+  // Copy SVG figures (upstream + local knowledge extensions)
   const srcFiguresDir = path.join(SOURCE_DIR, 'assets', 'figures')
-  const svgFiles = fs
-    .readdirSync(srcFiguresDir)
-    .filter((f) => f.endsWith('.svg'))
-    .sort()
+  const extFiguresDir = path.join(EXTENSION_DIR, 'figures')
+  const figureSources = new Map()
+  for (const dir of [srcFiguresDir, extFiguresDir]) {
+    if (!fs.existsSync(dir)) continue
+    for (const f of fs.readdirSync(dir)) {
+      if (f.endsWith('.svg')) {
+        figureSources.set(f, path.join(dir, f))
+      }
+    }
+  }
+  const svgFiles = [...figureSources.keys()].sort()
   for (const svg of svgFiles) {
-    fs.copyFileSync(path.join(srcFiguresDir, svg), path.join(FIGURES_TARGET, svg))
+    fs.copyFileSync(figureSources.get(svg), path.join(FIGURES_TARGET, svg))
   }
 
-  // Copy & rewrite docs/visual-lab/*
+  // Copy & rewrite docs/visual-lab/* and extension lab scripts
   const srcLabDir = path.join(SOURCE_DIR, 'docs', 'visual-lab')
-  const labFiles = fs.readdirSync(srcLabDir).sort()
+  const extLabDir = path.join(EXTENSION_DIR, 'lab')
+  const labSources = new Map()
+  for (const file of fs.readdirSync(srcLabDir).sort()) {
+    if (LAB_SHELL.has(file)) continue
+    const srcPath = path.join(srcLabDir, file)
+    if (fs.statSync(srcPath).isFile()) {
+      labSources.set(file, srcPath)
+    }
+  }
+  if (fs.existsSync(extLabDir)) {
+    for (const file of fs.readdirSync(extLabDir).sort()) {
+      if (LAB_SHELL.has(file) || !file.endsWith('.js')) continue
+      const srcPath = path.join(extLabDir, file)
+      if (fs.statSync(srcPath).isFile()) {
+        labSources.set(file, srcPath)
+      }
+    }
+  }
   const themeInitScript = buildThemeInitScript()
   let totalSimulations = 0
 
-  for (const file of labFiles) {
-    const srcPath = path.join(srcLabDir, file)
+  for (const [file, srcPath] of [...labSources.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
     const dstPath = path.join(LAB_TARGET, file)
-    if (!fs.statSync(srcPath).isFile()) continue
 
     if (file === 'gallery.html') {
       let html = fs.readFileSync(srcPath, 'utf8')
@@ -543,37 +595,6 @@ function main() {
       html = html.replace('</head>', `  ${themeInitScript}\n</head>`)
       html = html.replaceAll('../../assets/figures/', '/knowledge-figures/')
       fs.writeFileSync(dstPath, html, 'utf8')
-      continue
-    }
-
-    if (file === 'index.html') {
-      let html = fs.readFileSync(srcPath, 'utf8')
-      html = html.replace('<html lang="vi" data-theme="dark">', '<html lang="vi" data-theme="light">')
-      html = html.replace('</head>', `  ${themeInitScript}\n</head>`)
-      html = html.replace(
-        '<a class="btn ghost" href="./gallery.html">',
-        '<a class="btn ghost" href="/knowledge/figures" target="_top">',
-      )
-      html = html.replace(
-        '<a class="btn ghost" id="note-link" href="../../README.md" target="_blank" rel="noopener">',
-        '<a class="btn ghost" id="note-link" href="/knowledge" target="_top">',
-      )
-      fs.writeFileSync(dstPath, html, 'utf8')
-      continue
-    }
-
-    if (file === 'app.js') {
-      let js = fs.readFileSync(srcPath, 'utf8')
-      js = js.replace('noteLink.href = sim.noteHref || "../../README.md";', 'noteLink.href = sim.noteHref || "/knowledge";')
-      js = js.replace(
-        'const m = location.hash.match(/sim=([a-z0-9-]+)/i);',
-        'const params = new URLSearchParams(location.search);\n    const m = location.hash.match(/sim=([a-z0-9-]+)/i);\n    const qSim = params.get("sim");',
-      )
-      js = js.replace(
-        'if (m) selectSim(m[1]);\n    else selectSim("clocks-ntp");',
-        'if (m) selectSim(m[1]);\n    else if (qSim) selectSim(qSim);\n    else selectSim("clocks-ntp");',
-      )
-      fs.writeFileSync(dstPath, js, 'utf8')
       continue
     }
 

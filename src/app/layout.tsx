@@ -1,7 +1,7 @@
 import './globals.css'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Mono, Newsreader, Space_Grotesk } from 'next/font/google'
 import { getAllBlogPosts } from '@/app/blog/utils'
 import { CommandPalette, type PalettePostItem } from '@/components/command-palette'
@@ -36,6 +36,11 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://0xharryriddle.dev'
 
 const themeInitScript =
   "(function(){try{var l=localStorage.getItem('ntc-lighting');var t=localStorage.getItem('ntc-theme');var lighting=(l==='morning'||l==='golden'||l==='night')?l:(t==='dark'?'night':'morning');var theme=lighting==='night'?'dark':'light';document.documentElement.setAttribute('data-lighting',lighting);document.documentElement.setAttribute('data-theme',theme);document.documentElement.style.colorScheme=theme;}catch(e){}})();"
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -95,7 +100,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static inline theme initializer prevents lighting/theme flash */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="relative flex min-h-screen flex-col antialiased">
+      <body className="relative flex min-h-svh flex-col antialiased">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <ThemeProvider>
           <CommandPalette posts={palettePosts} />
           <SiteChromeShell>{children}</SiteChromeShell>

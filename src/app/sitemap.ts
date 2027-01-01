@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/systems',
     '/academic',
     '/knowledge',
+    '/knowledge/graph',
     '/knowledge/lab',
     '/knowledge/figures',
     '/garden',

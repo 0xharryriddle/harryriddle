@@ -1,0 +1,65 @@
+---
+title: "2026: A Year of Building Verifiable Systems"
+publishedAt: '2026-12-29'
+kind: flower
+summary: "A grounded review of what shipped in 2026 across quant infrastructure, online RL, formal protocol manuscripts, and a 212-note knowledge vault — what broke, what surprised me, and three bets for 2027."
+tags: Year in Review, Research, Systems, AI Agents, Quantitative Finance
+---
+
+Most year-end summaries polish the output until every dead end looks intentional. What follows is a plain ledger of what actually shipped in 2026, three moments that forced me to recalibrate, and three bets I am willing to carry into 2027.
+
+None of the artifacts below are finished monuments. Every one of them is scoped to specific boundaries, and several taught me more through what failed than through what passed.
+
+## What actually shipped
+
+| Artifact | Release / Status | Verified snapshot |
+|---|---|---|
+| [VietQuant](/projects/vietquant) | `v0.4.0` · Pre-alpha | `15`-trap bench, `0` core stdlib deps, dated HOSE/HNX/UPCoM/VN30F + global markets (US, CME, G10 FX, perpetuals) |
+| [Tread-Quant](/projects/tread-quant) | Open release · Halo entry | `12`-step online GRPO on `openai/gpt-oss-20b`; `22.2%` (`60/270`) on unseen traps vs `14.4%` raw, `0` critical / `192` general checks |
+| [SAGE](/projects/sage) | Submitted manuscript (Elsevier BRA) | Bounded TLA+/TLC, `q = n - f` (`q1 > 2f`) `CutCert` boundary, partial PoA-to-HotStuff loopback controls |
+| [LatticeBridge](/projects/lattice-bridge) | `v1.0.0` · FGCS under revision | Mersenne-61 GKR + Module-SIS folding, `3`-of-`5` ML-DSA-65 admission, `4` fuzz targets with `0` crashes (`25.5` CPU-hours/target) |
+| [hermes-pmxt](/projects/hermes-pmxt) | `v0.4.0` · PyPI published | `7` strictly read-only prediction-market research tools, `★27` GitHub stars, no order execution or wallet access |
+| [appimagectl](/projects/appimagectl) | `v0.2.2` · MIT | CLI (`--json`, `--dry-run`) + GTK4/libadwaita GUI, SHA-256 manifest tracking, managed trash, `★3` GitHub stars |
+| Kaggle Santa 2026 | Accepted `#47` (ref `59050911`) | Straight-line program synthesis across `1,000` puzzles: `1,490,379` baseline → `126,867` accepted (`replay = publicScore`) |
+| Viettel AI Task 2 | Best organizer profile `p4_full` | `42.2965` score; deterministic zero-dependency Python stdlib BioNLP pipeline with byte-identical output |
+| [Knowledge Vault](/knowledge) | Synced static archive | `15` chapters, `212` monographs, `22` deterministic SVG schematics, `32` offline interactive simulations |
+
+Looking at the table side by side, the unexpected thread is not domain—it spans quantitative finance, post-training, distributed consensus, cryptography, clinical NLP, and desktop tooling. The thread is making silent failure modes explicit and replayable. I unpack the individual systems in [fifteen ways a backtest lies](/blog/fifteen-ways-a-backtest-lies-vietquant), [the Tread-Quant post-training chronicle](/blog/chronicle-post-training-tread-quant), and [proving a consensus cutover](/blog/proving-a-consensus-cutover-sage).
+
+## Three things that humbled me
+
+### 1. Imitating clean traces taught the wrong reflex
+
+In [Tread-Quant](/projects/tread-quant), I expected supervised fine-tuning on curated correct solutions to give a safe starting point before reinforcement learning. Instead, `2` epochs of SFT on `744` verified traces learned the cadence of careful answers while dropping the habit of checking inputs: the model skipped file reads in `257/270` episodes, collapsed out-of-distribution from `10.4%` down to `3.3%`, and lost `-18.8 pp` on general tool use.
+
+Online optimization was unforgiving too. Pure `12`-step online GRPO eventually cleared the evaluation gate (`22.2%`, `+7.8 pp` vs raw, `+10.7 pp` vs BF16, `+1.04 pp` macro on general checks), but an `8`-step behavioral RL checkpoint failed a strict zero-critical gate by just `1` error. Binary gates do not grade on charm; either the invariant holds or it does not.
+
+### 2. How quietly backtest tools let bad assumptions pass
+
+While assembling [VietQuant](/projects/vietquant), the surprise was rarely an exotic numerical bug. It was watching mainstream backtest libraries silently pass look-ahead, survivorship, and HOSE settlement traps without raising a single warning.
+
+A script that fails with a stack trace gets fixed in five minutes. A script that returns a plausible Sharpe ratio while peeking at future bars or ignoring market rules can misguide weeks of research. That experience is the main reason Trap Bench exists and why [fifteen ways a backtest lies](/blog/fifteen-ways-a-backtest-lies-vietquant) focuses on failure detectors before strategy ideas.
+
+### 3. Keeping claims strictly inside what was checked
+
+Writing manuscripts alongside executable code humbled me in a different way. With [SAGE](/projects/sage) and [LatticeBridge](/projects/lattice-bridge), it is tempting to round up—to describe bounded TLA+/TLC runs as full protocol proof, or `4` fuzz targets running `25.5` CPU-hours/target without crashes as production readiness.
+
+Catching those subtle overstatements took as much discipline as writing the Rust or TLA+ itself. Every time I tightened a sentence to match what the artifact actually tested—finite configurations, conditional assumptions, no end-to-end 128-bit post-quantum claim—the work became smaller on paper and far sturdier under review.
+
+## Three bets for 2027
+
+### 1. Executable specs and tool contracts will merge more tightly with online post-training
+
+Right now, prompts, tool schemas, unit tests, and RL reward functions often live in four separate places and drift apart. As outlined in [2027: Prompt Engineering is Actually Good, Isn't It?](/blog/2027-prompt-engineering-is-actually-good), I expect the same versioned contract and counterfactual oracle to drive both inference-time checking and online training loops.
+
+### 2. Reproducible microstructure and verification tooling across Vietnam and global venues
+
+Local market rules deserve the same rigor as major US or futures benchmarks—not bolted-on approximations hidden inside notebooks. Expanding [VietQuant](/projects/vietquant) across dated HOSE, HNX, UPCoM, and VN30F rules alongside US, CME, FX, and perpetual markets—and keeping read-only research surfaces narrow like [hermes-pmxt](/projects/hermes-pmxt)—feels like practical ground that stays useful regardless of which model leads next quarter.
+
+### 3. Shorter, faster verification notes paired with interactive explanations
+
+Holding notes back until they turn into sweeping announcements slows down feedback and hides the dead ends worth sharing. In 2027, I want to publish smaller notes faster—including clean negative results—paired directly with reproducible figures and offline interactive simulations in the [Knowledge Vault](/knowledge), so a reader can poke at the mechanism instead of taking my paragraph on faith.
+
+---
+
+The longer set of habits behind these choices lives in [Principles That Kept Me Building](/blog/principles-that-kept-me-building). Everything else will be tested against 2027's logs.

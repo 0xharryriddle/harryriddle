@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { NativeDialog } from '@/components/native-dialog'
 import { useTheme } from '@/components/theme-provider'
 import { competitiveWork } from '@/data/competitiveWork'
 import { education } from '@/data/education'
@@ -28,8 +29,10 @@ const DEFAULT_KNOWLEDGE_HUB_CODES = [
   '200',
   '201',
   '210',
+  '270',
   '220',
   '230',
+  '260',
   '240',
   '130',
   '149',
@@ -109,10 +112,18 @@ const STATIC_PAGES: PaletteEntry[] = [
     href: '/knowledge',
   },
   {
+    id: 'page-knowledge-graph',
+    group: 'Pages',
+    title: 'Knowledge Graph (/knowledge/graph)',
+    subtitle: 'Obsidian-style force-directed map of all notes, backlinks, tags, systems, and essays',
+    meta: 'graph',
+    href: '/knowledge/graph',
+  },
+  {
     id: 'page-knowledge-lab',
     group: 'Pages',
     title: 'Interactive Visual Lab (/knowledge/lab)',
-    subtitle: '32 offline interactive simulations across finance, kernels, and ML',
+    subtitle: `${knowledgeIndex.totalSimulations} offline interactive simulations across finance, kernels, and RL`,
     meta: 'lab',
     href: '/knowledge/lab',
   },
@@ -120,7 +131,7 @@ const STATIC_PAGES: PaletteEntry[] = [
     id: 'page-knowledge-figures',
     group: 'Pages',
     title: 'Vector Schematic Gallery (/knowledge/figures)',
-    subtitle: '22 deterministic SVG architecture and math diagrams',
+    subtitle: `${knowledgeIndex.totalFigures} deterministic SVG architecture and math diagrams`,
     meta: 'figures',
     href: '/knowledge/figures',
   },
@@ -227,7 +238,6 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const previousFocusRef = useRef<HTMLElement | null>(null)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
 
@@ -354,24 +364,11 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
     setPaletteOpen(false)
     setQuery('')
     setActiveIndex(0)
-    const previous = previousFocusRef.current
-    if (previous && typeof previous.focus === 'function') {
-      previous.focus()
-    }
-  }, [setPaletteOpen])
-
-  const openPalette = useCallback(() => {
-    previousFocusRef.current = document.activeElement as HTMLElement | null
-    setQuery('')
-    setActiveIndex(0)
-    setPaletteOpen(true)
   }, [setPaletteOpen])
 
   const selectEntry = useCallback(
     (entry: PaletteEntry) => {
-      setPaletteOpen(false)
-      setQuery('')
-      setActiveIndex(0)
+      closePalette()
       const isStudioRoute =
         pathname === '/' ||
         pathname === '/systems' ||
@@ -391,11 +388,18 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
         router.push(entry.href)
       }
     },
-    [pathname, router, setPaletteOpen],
+    [pathname, router, closePalette],
   )
+
+  const openPalette = useCallback(() => {
+    setQuery('')
+    setActiveIndex(0)
+    setPaletteOpen(true)
+  }, [setPaletteOpen])
 
   useEffect(() => {
     const onGlobalKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat) return
       const target = event.target as HTMLElement | null
       const isEditable =
         target &&
@@ -403,27 +407,15 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
           target.isContentEditable)
-
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      const shortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k'
+      const slash = event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey
+      if (shortcut) {
         event.preventDefault()
-        if (paletteOpen) {
-          closePalette()
-        } else {
-          openPalette()
-        }
-      } else if (
-        event.key === '/' &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !paletteOpen &&
-        !isEditable
-      ) {
+        if (paletteOpen) closePalette()
+        else openPalette()
+      } else if (slash && !isEditable && !paletteOpen) {
         event.preventDefault()
         openPalette()
-      } else if (event.key === 'Escape' && paletteOpen) {
-        event.preventDefault()
-        closePalette()
       }
     }
 
@@ -431,29 +423,17 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
     return () => window.removeEventListener('keydown', onGlobalKeyDown)
   }, [paletteOpen, closePalette, openPalette])
 
-  useEffect(() => {
-    if (paletteOpen) {
-      inputRef.current?.focus()
-    }
-  }, [paletteOpen])
-
-  useEffect(() => {
-    if (paletteOpen) {
-      optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' })
-    }
-  }, [activeIndex, paletteOpen])
-
   if (!paletteOpen) return null
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (filteredEntries.length === 0) return
+    if (event.nativeEvent.isComposing || filteredEntries.length === 0) return
 
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
-      setActiveIndex((prev) => (prev + 1) % filteredEntries.length)
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      setActiveIndex((prev) => (prev - 1 + filteredEntries.length) % filteredEntries.length)
+      const count = filteredEntries.length
+      const next = (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + count) % count
+      setActiveIndex(next)
+      optionRefs.current[next]?.scrollIntoView({ block: 'nearest' })
     } else if (event.key === 'Enter') {
       event.preventDefault()
       const target = filteredEntries[activeIndex]
@@ -462,21 +442,20 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[12vh]">
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Close command palette"
-        onClick={closePalette}
-        className="fixed inset-0 cursor-default bg-[#070B11]/70"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Command search"
-        className="relative z-10 w-full max-w-xl overflow-hidden rounded-[12px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] shadow-[0_20px_48px_rgba(0,0,0,0.3)]"
-      >
-        <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-4 py-3">
+    <NativeDialog
+      onClose={closePalette}
+      initialFocusRef={inputRef}
+      aria-label="Command search"
+      onKeyDown={(event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault()
+          if (!event.repeat) closePalette()
+        }
+      }}
+      className="items-start justify-center"
+    >
+      <div className="relative z-10 mt-3 flex max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-xl flex-col overflow-hidden rounded-xl border border-[var(--hairline-strong)] bg-[var(--bg-surface)] shadow-2xl sm:mt-[10dvh] sm:max-h-[80dvh]">
+        <div className="flex shrink-0 items-center gap-2 border-b border-[var(--hairline)] py-1.5 pl-3 pr-1.5 sm:gap-3 sm:pl-5 sm:pr-3">
           <Search
             className="h-4 w-4 shrink-0 text-[var(--ink-muted)]"
             strokeWidth={1.5}
@@ -484,86 +463,115 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
           />
           <input
             ref={inputRef}
-            type="search"
+            type="text"
+            role="combobox"
+            aria-controls="command-results"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-activedescendant={
+              filteredEntries[activeIndex] ? `command-option-${activeIndex}` : undefined
+            }
+            autoComplete="off"
+            enterKeyHint="go"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
               setActiveIndex(0)
+              optionRefs.current[0]?.scrollIntoView({ block: 'nearest' })
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search systems, papers, honors, knowledge, notes"
+            placeholder="Search the studio"
             aria-label="Search systems, papers, honors, knowledge, and notes"
-            className="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+            className="min-h-11 min-w-0 flex-1 rounded bg-transparent px-1 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
           />
           <button
             type="button"
             onClick={closePalette}
             aria-label="Close command search"
-            className="press-target rounded-[6px] p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+            className="press-target grid size-11 shrink-0 place-items-center rounded-lg text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
           >
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto p-2">
-          {filteredEntries.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[var(--ink-muted)]">No matching entries</p>
-          ) : (
-            <div role="listbox" aria-label="Search results" className="space-y-0.5">
-              {filteredEntries.map((entry, idx) => {
-                const isSelected = idx === activeIndex
-                return (
-                  <button
-                    key={entry.id}
-                    ref={(el) => {
-                      optionRefs.current[idx] = el
-                    }}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    onClick={() => selectEntry(entry)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-[8px] px-3 py-2.5 text-left ${
-                      isSelected
-                        ? 'bg-[var(--bg-subtle)] text-[var(--ink-primary)]'
-                        : 'palette-row text-[var(--ink-secondary)]'
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center">
-                        <GroupIcon group={entry.group} />
+        <div
+          className="world-panel-scroll min-h-0 max-h-[60dvh] overflow-y-auto overscroll-contain p-1.5 sm:p-2"
+          tabIndex={-1}
+        >
+          <p
+            role="status"
+            className={
+              filteredEntries.length ? 'sr-only' : 'py-8 text-center text-[var(--ink-secondary)]'
+            }
+          >
+            {filteredEntries.length
+              ? `${filteredEntries.length} results shown`
+              : 'No matching entries'}
+          </p>
+          <div
+            id="command-results"
+            role="listbox"
+            aria-label="Search results"
+            className="space-y-0.5"
+          >
+            {filteredEntries.map((entry, idx) => {
+              const isSelected = idx === activeIndex
+              return (
+                <button
+                  key={entry.id}
+                  ref={(el) => {
+                    optionRefs.current[idx] = el
+                  }}
+                  type="button"
+                  id={`command-option-${idx}`}
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={isSelected}
+                  onPointerMove={(event) => {
+                    if (event.pointerType === 'mouse' && !isSelected) setActiveIndex(idx)
+                  }}
+                  onClick={() => selectEntry(entry)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg border-l-2 px-2 py-2.5 text-left sm:gap-3 sm:px-3 ${
+                    isSelected
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
+                      : 'palette-row border-transparent'
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2 sm:gap-3">
+                    <span className="grid size-5 shrink-0 place-items-center">
+                      <GroupIcon group={entry.group} />
+                      <span className="sr-only">{entry.group}: </span>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 text-[15px] font-medium leading-snug text-[var(--ink-primary)] [overflow-wrap:anywhere]">
+                        {entry.title}
                       </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[var(--ink-primary)]">
-                          {entry.title}
-                        </p>
-                        <p className="truncate text-xs text-[var(--ink-muted)]">{entry.subtitle}</p>
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {entry.meta && (
-                        <span className="hidden font-mono text-xs text-[var(--ink-muted)] tabular-nums sm:inline">
-                          {entry.meta}
-                        </span>
-                      )}
-                      <ArrowRight
-                        className={`h-3.5 w-3.5 ${
-                          isSelected
-                            ? 'text-[var(--accent-primary-text)]'
-                            : 'text-[var(--ink-muted)]'
-                        }`}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          )}
+                      <span className="mt-0.5 block truncate text-xs text-[var(--ink-secondary)]">
+                        {entry.subtitle}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="flex max-w-[28%] shrink-0 items-center gap-2">
+                    {entry.meta && (
+                      <span className="hidden truncate font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:inline">
+                        {entry.meta}
+                      </span>
+                    )}
+                    <ArrowRight
+                      className={`h-3.5 w-3.5 ${
+                        isSelected ? 'text-[var(--accent-primary-text)]' : 'text-[var(--ink-muted)]'
+                      }`}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[var(--hairline)] bg-[var(--bg-recess)] px-4 py-2 font-mono text-[11px] text-[var(--ink-muted)]">
+        <div className="hidden shrink-0 items-center justify-between border-t border-[var(--hairline)] bg-[var(--bg-recess)] px-4 py-2 font-mono text-xs text-[var(--ink-secondary)] sm:flex">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <kbd className="rounded-[5px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] px-1.5 py-0.5">
@@ -586,6 +594,6 @@ export function CommandPalette({ posts }: { posts: PalettePostItem[] }) {
           </span>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   )
 }

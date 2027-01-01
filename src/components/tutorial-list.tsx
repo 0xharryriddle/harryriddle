@@ -69,7 +69,7 @@ export function TutorialList({ tutorials }: TutorialListProps) {
           }`}
         >
           <div className="mb-2 flex items-start justify-between gap-3">
-            <h3 className="text-sm font-medium text-[var(--ink-primary)]">
+            <h3 className="font-serif text-lg font-medium leading-tight text-[var(--ink-primary)]">
               {tutorial.metadata.title}
             </h3>
             <DifficultyBadge difficulty={tutorial.metadata.difficulty} />

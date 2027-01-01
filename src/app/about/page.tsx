@@ -26,7 +26,7 @@ export default function AboutPage() {
         </p>
 
         <div className="mb-6">
-          <h1 className="font-display text-3xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-4xl">
+          <h1 className="font-serif text-4xl font-medium leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl">
             Nguyen Thai Cong
           </h1>
           <p className="mt-1.5 font-mono text-xs text-[var(--ink-muted)]">
