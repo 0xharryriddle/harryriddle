@@ -1,6 +1,8 @@
 import { getAllBlogPosts } from '@/app/blog/utils'
+import { formatPlaybookAsMarkdown } from '@/data/promptPlaybook'
 
 const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://0xharryriddle.dev').replace(/\/$/, '')
+const PROMPT_VAULT_TAG_RE = /<PromptPlaybookVault\b[^>]*\/>/g
 const PLAYGROUND_TAG_RE =
   /<(PassReliabilityPlayground|LookaheadTrapPlayground|QuorumCutoverLab)\b[^>]*\/>/g
 
@@ -16,10 +18,16 @@ export async function GET(_request: Request, { params }: { params: { slug: strin
   }
 
   const canonicalUrl = `${baseUrl}/blog/${post.slug}`
-  const normalizedBody = post.content.replace(
-    PLAYGROUND_TAG_RE,
-    `> Interactive playground available in the web edition: ${canonicalUrl}`,
-  )
+  const normalizedBody = post.content
+    .replace(
+      PROMPT_VAULT_TAG_RE,
+      () =>
+        `${formatPlaybookAsMarkdown()}\n\n> Interactive filter & copy view available in the web edition: ${canonicalUrl}`,
+    )
+    .replace(
+      PLAYGROUND_TAG_RE,
+      `> Interactive playground available in the web edition: ${canonicalUrl}`,
+    )
 
   const frontmatter = [
     '---',

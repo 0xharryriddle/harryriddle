@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-label="P3-Builder dual-phase multi-channel ideation architecture">
+  <defs>
+    <marker id="arr-navy" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#173d70" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-copper" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#b8561e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#1e7e4e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="880" height="390" fill="#FCFBF8" />
+
+  <!-- Title Bar -->
+  <text x="28" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#173d70">P3-BUILDER · DUAL-PHASE MULTI-CHANNEL IDEATION PIPELINE</text>
+  <line x1="28" y1="39" x2="852" y2="39" stroke="#e2ddd2" stroke-width="1" />
+
+  <!-- Column Headers -->
+  <text x="128" y="64" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#6e6a61">PHASE 0 · MINE 3 CHANNELS</text>
+  <text x="412" y="64" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#173d70">PHASE 1 · DIVERGE (4 LADDERS)</text>
+  <text x="724" y="64" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#1e7e4e">PHASE 2 · CONVERGE (EV JUDGE)</text>
+
+  <!-- Phase 0 Boxes (Left Column) -->
+  <rect x="28" y="82" width="200" height="62" rx="7" fill="#eef3fa" stroke="#173d70" stroke-width="1.25" />
+  <text x="128" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#0b121e">Protocol &amp; Spec Channel</text>
+  <text x="128" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#173d70">async seams · gas/oracle traps</text>
+  <text x="128" y="135" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#54637a">HTTP 402 · CoreWriter · ZSAs</text>
+
+  <rect x="28" y="160" width="200" height="62" rx="7" fill="#fdf6ee" stroke="#b8561e" stroke-width="1.25" />
+  <text x="128" y="184" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#0b121e">Unglamorous Ops / Fintech</text>
+  <text x="128" y="201" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#964012">EM FX ramps · ERP reconciliation</text>
+  <text x="128" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#7c5642">audit keys · S3 bills · SDK gaps</text>
+
+  <rect x="28" y="238" width="200" height="62" rx="7" fill="#edf6f1" stroke="#1e7e4e" stroke-width="1.25" />
+  <text x="128" y="262" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#0b121e">Human Culture &amp; Memes</text>
+  <text x="128" y="279" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#1e7e4e">status · anxiety · weekend trade</text>
+  <text x="128" y="291" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#466958">ROSCAs · streaming · viral loops</text>
+
+  <!-- Echo-chamber guard note under Phase 0 -->
+  <rect x="28" y="314" width="200" height="36" rx="6" fill="#f5f2eb" stroke="#d8d1c2" stroke-width="1" stroke-dasharray="3 3" />
+  <text x="128" y="330" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.7" font-weight="600" fill="#6e6a61">ANTI-ECHO-CHAMBER RULE</text>
+  <text x="128" y="342" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#6e6a61">never rely on sponsor docs alone</text>
+
+  <!-- Phase 1 Boxes (Center Column: 4 Track-Specific Elevation Ladders) -->
+  <rect x="284" y="78" width="256" height="52" rx="7" fill="#FDFCF9" stroke="#173d70" stroke-width="1.3" />
+  <text x="298" y="99" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#173d70">A</text>
+  <text x="313" y="99" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0b121e">Composability Primitive / PG</text>
+  <text x="313" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.9" fill="#475569">library / sim / standard 20+ teams import</text>
+
+  <rect x="284" y="138" width="256" height="52" rx="7" fill="#FDFCF9" stroke="#b8561e" stroke-width="1.3" />
+  <text x="298" y="159" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#b8561e">B</text>
+  <text x="313" y="159" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0b121e">Unglamorous Ops / Fintech Infra</text>
+  <text x="313" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.9" fill="#475569">FX rails · viewing keys · agent controls</text>
+
+  <rect x="284" y="198" width="256" height="52" rx="7" fill="#FDFCF9" stroke="#173d70" stroke-width="1.3" />
+  <text x="298" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#173d70">C</text>
+  <text x="313" y="219" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0b121e">Native Financial / Protocol System</text>
+  <text x="313" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.9" fill="#475569">breaks if ported · vaults · options · RWA</text>
+
+  <rect x="284" y="258" width="256" height="52" rx="7" fill="#FDFCF9" stroke="#1e7e4e" stroke-width="1.3" />
+  <text x="298" y="279" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#1e7e4e">D</text>
+  <text x="313" y="279" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0b121e">Cultural / Consumer Flywheel</text>
+  <text x="313" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.9" fill="#475569">simple contracts · habit &amp; distribution</text>
+
+  <!-- Outside-the-Brief slot -->
+  <rect x="284" y="318" width="256" height="32" rx="6" fill="#eef3fa" stroke="#173d70" stroke-width="1" stroke-dasharray="4 3" />
+  <text x="412" y="338" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.9" font-weight="600" fill="#173d70">+ &gt;= 2 Outside-the-Brief Primitives</text>
+
+  <!-- Phase 2 Converge Filter Box (Right Column) -->
+  <rect x="596" y="78" width="256" height="154" rx="8" fill="#FDFCF9" stroke="#1e7e4e" stroke-width="1.4" />
+  <text x="614" y="102" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f3d26">Track-Scoped Judge Filter</text>
+  <line x1="614" y1="111" x2="834" y2="111" stroke="#e2ddd2" stroke-width="1" />
+  <text x="614" y="131" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" fill="#0b121e">1. Prize-pool EV &amp; track stacking</text>
+  <text x="614" y="151" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" fill="#0b121e">2. Anti-slop ONLY inside its track</text>
+  <text x="614" y="167" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.3" fill="#6e6a61">   (never kill consumer apps w/ infra rules)</text>
+  <text x="614" y="187" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" fill="#0b121e">3. 1 fatal trap + exact arch fix</text>
+  <text x="614" y="207" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" fill="#0b121e">4. 4-week trade-off &amp; 60s demo proof</text>
+
+  <!-- Output Split: 80% / 20% -->
+  <rect x="596" y="250" width="256" height="58" rx="8" fill="#173d70" />
+  <text x="724" y="274" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#FCFBF8">~80% Structured Winning Map</text>
+  <text x="724" y="292" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#d9e6f6">81.7% avg recall · CWF Fall 2026</text>
+
+  <rect x="596" y="318" width="256" height="32" rx="6" fill="#fdf6ee" stroke="#b8561e" stroke-width="1.2" />
+  <text x="724" y="338" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.8" font-weight="600" fill="#964012">Human edge: ~20% weird-genius outliers</text>
+
+  <!-- Arrows: Phase 0 -> Phase 1 -->
+  <path d="M 228 106 C 254 106, 256 104, 282 104" fill="none" stroke="#173d70" stroke-width="1.35" marker-end="url(#arr-navy)" />
+  <path d="M 228 126 C 258 126, 254 224, 282 224" fill="none" stroke="#173d70" stroke-width="1.25" opacity="0.85" marker-end="url(#arr-navy)" />
+  <path d="M 228 190 C 256 190, 256 164, 282 164" fill="none" stroke="#b8561e" stroke-width="1.35" marker-end="url(#arr-copper)" />
+  <path d="M 228 269 C 256 269, 256 284, 282 284" fill="none" stroke="#1e7e4e" stroke-width="1.35" marker-end="url(#arr-green)" />
+
+  <!-- Arrows: Phase 1 -> Phase 2 -->
+  <path d="M 540 104 C 568 104, 568 118, 594 118" fill="none" stroke="#173d70" stroke-width="1.35" marker-end="url(#arr-navy)" />
+  <path d="M 540 164 C 568 164, 568 148, 594 148" fill="none" stroke="#b8561e" stroke-width="1.35" marker-end="url(#arr-copper)" />
+  <path d="M 540 224 C 568 224, 568 176, 594 176" fill="none" stroke="#173d70" stroke-width="1.35" marker-end="url(#arr-navy)" />
+  <path d="M 540 284 C 568 284, 568 206, 594 206" fill="none" stroke="#1e7e4e" stroke-width="1.35" marker-end="url(#arr-green)" />
+
+  <!-- Vertical Converge -> Output -->
+  <line x1="724" y1="232" x2="724" y2="248" stroke="#1e7e4e" stroke-width="1.5" marker-end="url(#arr-green)" />
+
+  <!-- Footer -->
+  <text x="852" y="376" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.6" fill="#6e6a61">0xharryriddle · empirical upgrade from P0–P2 (Hyperliquid 2025) to P3-Builder (CWF Fall 2026)</text>
+</svg>

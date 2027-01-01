@@ -8,6 +8,7 @@ import { highlight } from 'sugar-high'
 import { slugifyHeading } from '@/app/blog/utils'
 import { LookaheadTrapPlayground } from '@/components/blog-interactive/lookahead-trap-playground'
 import { PassReliabilityPlayground } from '@/components/blog-interactive/pass-reliability-playground'
+import { PromptPlaybookVault } from '@/components/blog-interactive/prompt-playbook-vault'
 import { QuorumCutoverLab } from '@/components/blog-interactive/quorum-cutover-lab'
 
 function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
@@ -246,6 +247,7 @@ const components = {
   Table,
   Callout,
   PassReliabilityPlayground,
+  PromptPlaybookVault,
   LookaheadTrapPlayground,
   QuorumCutoverLab,
 }

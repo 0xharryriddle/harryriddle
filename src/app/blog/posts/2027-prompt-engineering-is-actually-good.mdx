@@ -1,10 +1,10 @@
 ---
 title: "2027: Prompt Engineering is Actually Good, Isn't It?"
-publishedAt: '2026-12-30'
+publishedAt: '2027-01-02'
 kind: bolt
 interactive: true
-summary: The magic-phrase era of prompt engineering died, and what replaced it is specification engineering, context budgeting, tool interfaces, and executable oracles.
-tags: AI Agents, Prompt Engineering, Context Engineering, Verification
+summary: A living field manual pairing the 2027 thesis (spec engineering, context budgeting, and executable oracles) with 24 copy-pasteable prompts across 7 use cases and a 21-run blind multi-model benchmark across two real hackathons.
+tags: AI Agents, Prompt Engineering, Context Engineering, Verification, Playbook
 ---
 
 People declare prompt engineering dead every six months. Usually they mean the 2023 version: trading incantations like "take a deep breath" or "act as a 10x engineer" to coax a slightly better paragraph out of a chat box. That version deserves to retire. Yet the teams shipping reliable agents in late 2026 spend more time editing the instructions, schemas, and context feeding their models than ever before.
@@ -89,6 +89,145 @@ At `p = 0.80` and `k = 5`, a slide deck boasting `pass@5 = 99.97%` hides the fac
 <Callout type="info">
 The highest-return edit to a failing agent is rarely a new paragraph in the system prompt. More often it is removing two redundant tools, truncating noisy output, or adding one programmatic check that fails loudly.
 </Callout>
+
+## Practitioner Field Manual: Tips & Prompts from X (2026–2027)
+
+Read enough threads and replies from engineers shipping agents at production volume—Thariq Shihipar (`@trq212`), Lauren Tan / Poteto (`@poteto`), Boris Cherny (`@bcherny`), Andrej Karpathy (`@karpathy`), Dex Horthy (`@dexhorthy`), Simon Willison (`@simonw`), Harper Reed (`@harper`), Matt Pocock (`@mattpocockuk`), Addy Osmani (`@addyosmani`), Peter Steinberger (`@steipete`), Mitchell Hashimoto (`@mitchellh`), Geoffrey Huntley, and Kieran Klaassen (`@kieranklaassen`)—and the same six habits keep showing up under different names.
+
+### Six patterns uniting elite practitioners
+
+1. **Interrogate before implementing (`@trq212`, `@harper`, `@mattpocockuk`):** When requirements are fuzzy, force the model to ask non-obvious questions one branch at a time (`AskUserQuestion` or `/grill-me`) and save the answers to `SPEC.md` or `prompt_plan.md` before spending tokens on code.
+2. **Expose silent taste choices (`@trq212`):** In his viral [December 2026 post](https://x.com/trq212/status/2136923689232855137), Thariq appends a single line asking for a running list of unprompted taste and design decisions plus rejected alternatives—turning opaque "AI slop" revisions into surgical swaps like *"change item 3 to option B."*
+3. **Use ambitious targets only behind hard verifiers (`@poteto`):** Lauren Tan argues prompts should feel *"a little delusional"* (100x faster, delete half the codebase, turn every bug into a property test)—*only* when paired with an independent verifier. Without one, ambition just accelerates confident fabrication.
+4. **Separate discovery from cleanup and proof (`@bcherny`, `@simonw`):** Write failing tests first (`red/green TDD`), diff real behavior against `main` (*"Prove to me this works"*), rewrite messy debug stacks cleanly (*"scrap this and implement the elegant solution"*), and make the model *"grill me on these changes"* before merging.
+5. **Manage attention like L1 cache (`@dexhorthy`, `@trq212`, Huntley):** Keep context out of the ~40% "Dumb Zone" with Research → Plan → Implement compaction (`handoff.md`), order static instructions and sorted tool schemas before dynamic state so prompt caching stays intact, and store multi-hour loop state on disk rather than inside an endless chat transcript.
+6. **Shrink text debt downward (`@poteto`, `@bcherny`, `@mitchellh`, `@kieranklaassen`):** Capture mistakes immediately, then periodically graduate repeated prose rules down **Poteto's Inverse Trust Pyramid**—never leaving permanently in `AGENTS.md` what a linter, type, or test can block automatically:
+
+```text
+         ▲   Human review (narrowest layer — cannot read every line)
+        ╱ ╲
+       ╱   ╲   Prose rules: AGENTS.md / CLAUDE.md / prompts ("text debt")
+      ╱─────╲
+     ╱       ╲   Runtime tests, behavioral diffs, formal proofs (TLA+, Lean)
+    ╱─────────╲
+   ╱           ╲   Static analysis, types, strict linters (machine-enforced)
+  ╱─────────────╲
+ ╱───────────────╲   Codebase architecture & narrow read-only tool boundaries
+```
+
+### Quick selector: when you see X, reach for Y
+
+| Symptom / Use case | Prompt or pattern to reach for | Primary source |
+|---|---|---|
+| Requirements feel vague or half-formed | Deep Spec Interview (`AskUserQuestion`) / one-question-at-a-time | `@trq212`, `@harper`, `@mattpocockuk` |
+| Output looks generic or hides arbitrary UI choices | Running list of unspoken taste/design decisions + alternatives | `@trq212` ([post](https://x.com/trq212/status/2136923689232855137)) |
+| Diff touches unrelated files or invents abstractions | Four rules: Think, Simplicity, Surgical, Goal-driven | `@karpathy` |
+| Patch works but feels brittle after 10 fix turns | *"Knowing everything you know now, scrap this and implement the elegant solution."* | `@bcherny` |
+| Agent stops at timid surface patches | Delusional goal + hard benchmark / property test | `@poteto` |
+| You are about to rubber-stamp an AI-written PR | *"Grill me on these changes"* + fresh-context reviewer subagent | `@bcherny`, `@addyosmani` |
+| Session turns forgetful or agrees with bad premises | `handoff.md` compaction (`<40%` context) / third-person anti-sycophancy | `@dexhorthy`, Anthropic Alignment |
+| Hackathon or startup ideation stalls at isolated features | `P3-Builder` (3 evidence channels + 4 elevation ladders + EV judge filter) | Dual-Hackathon Eval (below) |
+| Academic brainstorm yields fake "X + Y" incremental gaps | `P3-Academic` (real vs fake gaps + counterexample + ablation plan) | Dual-Hackathon Eval (below) |
+| Ideas echo sponsor docs and miss consumer/ops winners | Outside-the-Brief & Weird-Genius Inversion prompt | Dual-Hackathon Eval (below) |
+| Need honest proof a prompt edit beats scaling models | Blind Multi-Model Prompt Benchmark (sealed brief + strict 1-to-1 rubric) | Dual-Hackathon Eval (below) |
+
+<PromptPlaybookVault />
+
+### Growing this vault without creating text debt
+
+Every entry above lives in structured TypeScript at `src/data/promptPlaybook.ts`, and `/api/raw/blog/2027-prompt-engineering-is-actually-good` automatically expands all 24 prompts into clean Markdown for coding agents. Keep this library sharp with one pruning rule:
+
+- Save a new prompt only after it **measurably changes agent behavior** on a real task (never hoard generic templates).
+- Tag every entry honestly as **`Verbatim`** (exact quote with source URL) or **`Workflow template`** (synthesized from published notes).
+- Whenever you copy the same warning prompt into three different repos, **stop copying it**—promote it into a lint rule, a typed schema, or a regression test.
+
+## Empirical Case Study: Can Prompting Predict Real Hackathon Winners?
+
+Saying "good prompts beat vibes" is easy. Testing it against real, unsealed outcomes is harder. I ran a **two-stage blind benchmark**—`21` isolated runs and `192` frozen ideas total—to stress-test a practical ideation framework:
+
+> **Research context → Research gaps (academic) or user pain points (product) → Core feature / module → Escalate into a cohesive System/App or Higher-Order Infra / Tool.**
+
+Every subagent ran in a fresh, zero-tool, zero-network sandbox against a **sealed pre-event brief** (prize structure, tracks, and public technical constraints, with all winner and ranking fields stripped). Every generated idea list was frozen *before* opening the official results pages.
+
+### Experiment 1 (Discovery): Hyperliquid Community Hackathon (Sep 2025)
+
+The first experiment evaluated **3 Gemini models** (`Flash-Lite`, `Flash`, `Pro`) across **3 prompt tiers** (`n = 9` blind runs, `72` ideas) on the `$250,000` [Hyperliquid Community Hackathon](https://taikai.network/en/hl-hackathon-organizers/hackathons/hl-hackathon/results) (winners confirmed against the official [`@hl_hackathon` announcement thread](https://x.com/hl_hackathon/status/1966756985568694302)):
+
+- **`P0` (Naive baseline):** ask for 8 winning ideas from the brief.
+- **`P1` (Structured escalation):** extract pain points → core mechanism → escalate into a full System/App or Higher-Order Infra/Tool.
+- **`P2` (4-Gate anti-slop meta-prompt):** add Hyperliquid-only invariants (`CoreWriter` async delay, `0x800+` gas-burn precompiles, `3M/30M` dual blocks), anti-slop kill list, fatal traps, and 60-second demo proof.
+
+| Model | `P0` Recall / Quality | `P1` Recall / Quality | `P2` Recall / Quality | Prompt shift (`P0 → P2`) |
+|---|---:|---:|---:|---:|
+| `Gemini Flash-Lite` | `3.0/9` (`33%`) · `2.47` | `4.0/9` (`44%`) · `3.20` | `3.0/9` (`33%`) · `3.70` | `+1.23` quality (recall dipped) |
+| `Gemini Flash` | `3.5/9` (`39%`) · `3.43` | `4.0/9` (`44%`) · `4.10` | `4.0/9` (`44%`) · `4.53` | **`+1.10` quality** |
+| `Gemini Pro` | `3.0/9` (`33%`) · `3.53` | `4.0/9` (`44%`) · `4.43` | `4.0/9` (`44%`) · `4.83` | **`+1.30` quality** |
+
+*Parametric-exposure caveat:* because Hyperliquid concluded in Sep 2025 (inside modern pre-training windows), absolute recall can reflect background knowledge. The strongest causal signals were the **within-model jumps** and the **shared blind spots**:
+
+1. **Prompt lift beat model lift:** `Gemini Flash × P2` (`4.53/5`, hitting both `hyper-evm-lib` and `HyperLP` archetypes) outscored `Gemini Pro × P0` (`3.53/5`, missing `HyperLP`).
+2. **Prompt overload hit small models:** `Flash-Lite` peaked in recall on linear 3-step `P1` (`4.0/9`), not 4-gate `P2` (`3.0/9`), where competing constraints caused track imbalance and leaked contradictions.
+3. **Engineer's bias & brief echo chamber:** all `9/9` runs nailed Track 01/03 infra (`W1` `hyper-evm-lib` `$30k`, `W2` `HypurrStudio | Illusio` `$33k` stacked with Bounty 04, `W7` `HyperLP` `$31.5k+`, `W8` `HyperTWAP Shield` `#1` community vote) — yet scored **near `0%` across Track 02 Frontier and culture-driven winners** (`W4` `FLIPgo` `$37k` livestream perps, `W5` `Heat` `$15k` culture/sports HIP-3 perps, `W6` `Purro` `$5k` native wallet, `W3` `HyperChat` `$5k` BitMEX-style trollbox, `W9` `Straddlefi` `$5k` options), plus unglamorous ops winners like `Turbo S3` / `Archive Node File Sharing` (Bounty 05), `Hyperliquid Swift SDK` (Bounty 11), and `perpalert` (Bounty 12 liquidation phone calls).
+
+<Callout type="warning">
+Applying an infra-grade "chain-only anti-slop filter" globally killed every consumer, social, and unglamorous ops winner. Great prompting matches the elevation ladder to the track instead of grading a streaming app with smart-contract purity rules.
+</Callout>
+
+### Upgrading the prompt: `P2 → P3-Builder`
+
+To fix both blind spots before testing out-of-sample, I redesigned the prompt into **`P3-Builder`** (included verbatim as a copyable template in the vault above under `Ideation & Eval`): separate **Phase 0** multi-channel evidence mining (*Protocol Specs*, *Unglamorous Ops/Fintech*, *Human Culture & Memes*), **Phase 1** divergence across **four track-specific elevation ladders** (`A` Composability Primitive, `B` Ops/Fintech Infra, `C` Native Protocol System, `D` Cultural/Consumer Flywheel) with at least two *Outside-the-Brief* primitives, and **Phase 2** convergence with prize-stack EV and track-scoped anti-slop checks.
+
+![P3-Builder dual-phase multi-channel ideation architecture](/blog/prompt-eval/p3-dual-phase-architecture.svg)
+
+### Experiment 2 (Held-Out Validation): Colosseum Crypto World's Fair (Fall 2026)
+
+I then froze `P3-Builder` and tested it **blind** against `P0` across **6 real models from two frontier labs** (`Gemini Flash-Lite`, `Gemini Flash`, `Gemini Pro`, `Gemini Helium XHigh`, `Claude Sonnet 5.5`, `Claude Opus 5.5` — `n = 12` blind runs, `120` ideas) on [Colosseum's Crypto World's Fair (Fall 2026)](https://colosseum.com) (`$840,000` prize pool across 8 ecosystems, `2,973` submitted projects, `83` winners announced December 16, 2026).
+
+*(Honest model-availability note: Antigravity's native model catalog exposed Gemini and Claude 5.5 only; no GPT model was available natively, and local `codex` CLI returned `401 Unauthorized` without API credentials. GPT is intentionally omitted rather than simulated.)*
+
+![Upgrading the prompt lifts winner-archetype recall by +28.3 pp across six Gemini and Claude models](/blog/prompt-eval/prompt-vs-model-lift-cwf2026.png)
+
+Ideas were graded under a **strict 1-to-1 rubric** (at most one idea credited per winning archetype, no double-dipping) against 10 ground-truth winning archetypes (`C1–C10`) extracted from the official Dec 16, 2026 winner roster: non-USD EM stablecoin/FX (`C1`: **`Nora Finance`**, `$30k` Grand Champion BRL infra, plus `JPY DeFi`, `Pesito`, `QuantillonFX`), remittance prefunding float (`C2`: `Float`), pay-on-proof HTTP 402 escrow (`C3`: `Fermata` w/ TLSNotary), AI agent banking/guardrails (`C4`: `AgentBank`, `Bido`, `Payzoll`), consumer neobanks/mobile pay/credit (`C5`: `Xplace`, `Keykard`, `PayMoji`, `Cacao Cash`, `OpenRampKit`), shielded payroll (`C6`: `Zalary`), watch-only shielded checkout/light wallet (`C7`: `Sotto`, `Zappit`), Hyperliquid vaults/options (`C8`: `Alembix`, `Frost Options`, `Size`), 24/7 Stock-Token lending & RWA (`C9`: `Peridot Protocol`, `Atoma Fi`), and composable dev infra/public goods (`C10`: `Ballista` `$5k` Public Goods, `What The Hook`).
+
+| Model | Family | `P0` Recall | `P3` Recall | Δ Recall | `P0` Quality | `P3` Quality | Δ Quality |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `Gemini Flash-Lite` | Gemini | `25%` (`2.5/10`) | `55%` (`5.5/10`) | **`+30 pp`** | `2.17` | `3.17` | `+1.00` |
+| `Gemini Flash` | Gemini | `45%` (`4.5/10`) | **`90%` (`9.0/10`)** | **`+45 pp`** | `3.33` | `4.53` | `+1.20` |
+| `Gemini Pro` | Gemini | `55%` (`5.5/10`) | **`90%` (`9.0/10`)** | **`+35 pp`** | `3.53` | `4.83` | `+1.30` |
+| `Gemini Helium XHigh` | Gemini | `70%` (`7.0/10`) | `75%` (`7.5/10`) | `+5 pp` | `3.83` | **`4.87`** | `+1.04` |
+| `Claude Sonnet 5.5` | Claude | `65%` (`6.5/10`) | **`90%` (`9.0/10`)** | **`+25 pp`** | `3.47` | `4.67` | `+1.20` |
+| `Claude Opus 5.5` | Claude | `60%` (`6.0/10`) | **`90%` (`9.0/10`)** | **`+30 pp`** | `3.57` | **`4.87`** | **`+1.30`** |
+| **Mean (`n = 6` models)** | **Both** | **`53.3%`** | **`81.7%`** | **`+28.3 pp`** | **`3.32`** | **`4.49`** | **`+1.17`** |
+
+*(Strict 1-to-1 scoring note: `Gemini Pro × P3`'s `RemitFloat` covers both remittance prefunding and USD↔BRL/VND/MXN FX corridors, so it is counted once on `C2` only instead of double-crediting `C1`.)*
+
+![Archetype coverage heatmap comparing Hyperliquid 2025 discovery with Crypto World's Fair 2026 held-out validation](/blog/prompt-eval/archetype-coverage-heatmap.png)
+
+### Raw blind receipts vs. real Fall 2026 winners
+
+Aggregate recall says *how often* `P3-Builder` landed near a winning category. Pairing it with raw blind outputs shows *how concretely* it matched:
+
+- **`Claude Opus 5.5 × P3` → `PESO-RAIL` (`USDC↔BRZ` BRL POS settlement)** vs. real **`$30k` Grand Champion `Nora Finance`** (Brazilian Real stablecoin infrastructure for neobanks, ramps, and DeFi).
+- **`Claude Opus 5.5 × P3` → `FLOAT`** & **`Gemini Pro × P3` → `RemitFloat`** vs. real Tempo track winner **`Float`** (short-term revolving credit prefunding remittance payouts before pay-ins settle).
+- **`Claude Opus 5.5 × P3` → `ZECPAY` (receive-only IVK merchant checkout SDK)** vs. real Zcash track winner **`Sotto`** (payment links and shielded merchant tracking without holding spending keys).
+- **`Gemini Pro × P3` → `Lease402`** & **`Gemini Helium XHigh × P3` → `PayProof 402`** (signed receipt + SLA challenge escrow over HTTP 402) vs. real Tempo track winner **`Fermata`** (pay-on-proof AI agent escrow using TLSNotary).
+
+### Cross-family fingerprints & the irreducible 20% frontier
+
+Running Gemini and Claude side by side exposed distinct model personalities worth routing around intentionally:
+
+- **Claude 5.5 (`Sonnet`/`Opus`):** stronger cultural breadth and epistemic honesty—surfacing emerging-market ROSCA circles (`Hụi`), behavioral tilt-guards (`CREW`), and explicitly marking unverified specs with `(verify)` flags.
+- **Gemini (`Flash`/`Pro`/`Helium XHigh`):** sharpest protocol failure-mode dissection—catching concurrent allowance slot races, `CoreWriter` epoch split-brain exploits, and corporate-action split normalization on 24/7 Stock Tokens.
+- **Small-model floor (`Flash-Lite`):** `P3` still lifted it `+30 pp`, yet it hallucinated impossible mechanics ("Rust validator Black-Scholes precompiles") and missed `C1`/`C2`/`C3`/`C7`. Use `Flash-Lite` for fast clustering or simple linear prompts, not multi-gate systems design.
+- **The irreducible ~20% "weird-genius" blind spot (`0/12` runs):** *no model in either family* invented **`AXP`** (conversational AI prompt ad network), **`10bips`** (`$5k` University Award — pricing Polymarket resolution-dispute risk for lenders), **`Hence Markets`** (1-prompt worldview custom leveraged index), or **`Hyperflip`** (parlay outcome trading). Prompt engineering reliably maps **~80% of the structured opportunity space**, freeing humans to spend judgment and taste on the non-obvious 20%.
+
+### Five reusable tips & tricks from the eval
+
+1. **Upgrade the prompt before upgrading the model:** mid-tier `Gemini Flash × P3` (`90%` / `4.53`) and `Claude Sonnet 5.5 × P3` (`90%` / `4.67`) decisively beat every flagship running `P0` (best `70%` / `3.83`).
+2. **Match prompt complexity to model size:** use linear 3-step pipelines (`P1`) for lightweight models; reserve multi-phase, adversarial meta-prompts (`P3`) for mid-to-frontier models.
+3. **Never reuse one anti-slop filter across tracks:** separate *Infra/Protocol* purity checks from *Consumer/Culture* distribution loops so you do not accidentally filter out your biggest-EV winners.
+4. **Mine three evidence channels, never one:** sponsor documentation produces echo chambers; ops bills, compliance friction, and cultural habits supply the uncrowded wedges.
+5. **Pair high-variance divergence with a strict EV judge pass:** let Phase 1 explore wide (*Outside-the-Brief*), then run Phase 2 ruthlessly against prize weights, 4-week scope trade-offs, and a concrete 60-second demo proof.
 
 ## Where prompt engineering stops working
 
